@@ -249,7 +249,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
       <div class="panel">
         <h2>Towers by pegging day</h2>
         <div class="tgrid" id="tgrid"></div>
-        <div class="legend"><span><i style="background:var(--plan)"></i>Not yet</span><span><i style="background:var(--peg)"></i>Centre pegged</span><span><i style="background:var(--done)"></i>Centre + leg profiles</span><span><i style="box-shadow:inset 0 0 0 2px var(--steep)"></i>Steep site (&gt; 1:4)</span></div>
+        <div class="legend"><span><i style="background:var(--plan)"></i>Not yet</span><span><i style="background:var(--peg)"></i>Centre pegged</span><span><i style="background:var(--done)"></i>Centre + alignment pegs</span><span><i style="box-shadow:inset 0 0 0 2px var(--steep)"></i>Steep site (&gt; 1:4)</span></div>
         <p class="muted" style="font-size:12px;margin:8px 0 0">Left 7: Team 1 (Robert) · right 7: Team 2 (Ramadhan). Counts submitted reports only.</p>
       </div>
       <div class="stack">
@@ -280,13 +280,12 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
         <h3>Program (supervisor)</h3>
         <div class="row"><label class="f" for="fProgStart">Day 1<input type="date" id="fProgStart"></label><button class="btn sm" id="saveStart" type="button">Update for all phones</button></div>
         <div class="row"><button class="btn sm" id="expTowers" type="button">Tower status (.csv)</button><button class="btn sm" id="expReports" type="button">Daily reports (.csv)</button></div>
-        <h3>Centre-to-leg distance per tower type (m)</h3>
-        <p class="muted" style="margin:0;font-size:12px">From the tower drawings. Used to read each leg level on its profile. Blank = level at 10 m.</p>
+        <h3>GNSS height</h3>
         <div class="ldist" id="ldist"></div>
-        <div class="row"><button class="btn sm" id="saveLd" type="button">Save leg distances</button></div>
+        <div class="row"><button class="btn sm" id="saveLd" type="button">Save for all phones</button></div>
         <h3>Workbook R07 and final report</h3>
-        <div class="row"><button class="btn sm" id="expField" type="button">Field Sheet R:U (.csv)</button><button class="btn sm" id="expLegs" type="button">Leg Profiles G:P (.csv)</button></div>
-        <p class="muted" style="margin:0;font-size:12px">Paste into BK220_Pegging_Program_R07.xlsx: Field Sheet R6:U179 (pegged on, E, N, GL) and Z6:Z179 (status); Leg Profiles G6:P701.</p>
+        <div class="row"><button class="btn sm" id="expField" type="button">Field Sheet R:U (.csv)</button><button class="btn sm" id="expAlign" type="button">Pegged points (.csv)</button></div>
+        <p class="muted" style="margin:0;font-size:12px">Field Sheet: paste into BK220_Pegging_Program_R07.xlsx R6:U179 (pegged on, E, N, GL) and Z6:Z179 (status). Pegged points: centre and alignment pegs as pegged, TM 2005.</p>
         <div class="tbl"><table class="mini" id="finalTbl"></table></div>
         <div class="row"><button class="btn sm" id="copyFinal" type="button">Copy final report figures</button></div>
         <div class="status" id="supSetStatus"></div>
@@ -307,12 +306,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const SYNC_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbwgDIwVBMwfHNhudejQFGdKlHq-JCiyRfu8ogg3UyQZipbqFXRLzuvDPUFvVEpXQRZ0/exec";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = [[1,"AP02","D+0",70,424986.896,4770170.278,1495.24,0,173.59],[2,"AP03","C+3",344,425241.906,4770068.933,1530.87,1,146.22],[3,"AP04","B+0",742,425639.691,4770063.646,1622.87,1,141.3],[4,"","A+0",836,425731.463,4770044.389,1619.02,0,146.85],[5,"","A+0",1518,426398.792,4769904.359,1605.81,1,146.85],[6,"","A+12",1617,426496.248,4769883.909,1595.01,1,146.85],[7,"AP05","B+0",2307,427171.765,4769742.161,1666.52,1,144.06],[8,"","A+0",2486,427349.583,4769722.589,1658.43,1,141.28],[9,"","A+0",3022,427882.045,4769663.982,1640.76,0,141.28],[10,"","A+0",3251,428109.833,4769638.91,1638.83,1,141.28],[11,"","A+0",3374,428232.419,4769625.417,1644.58,0,141.28],[12,"","A+3",3512,428369.316,4769610.349,1625.97,1,141.28],[13,"","A+6",3867,428722.125,4769571.516,1595.68,1,141.28],[14,"AP06","C+0",4160,429013.005,4769539.499,1607.82,1,152.46],[15,"","A+12",4514,429323.85,4769369.849,1633.93,1,163.62],[16,"","A+0",4736,429518.688,4769263.512,1664.72,1,163.62],[17,"AP07","B+0",5210,429934.971,4769036.317,1664.15,0,158.77],[18,"","A+12",5480,430190.371,4768948.839,1657.19,1,153.91],[19,"","B+0",5877,430566.274,4768820.086,1722.32,0,153.91],[20,"","A+3",6319,430983.793,4768677.079,1610.53,1,153.91],[21,"AP08","B+3",6712,431355.41,4768549.794,1558.43,1,151.49],[22,"","A+3",7292,431918.111,4768408.758,1542.36,1,149.07],[23,"","A+6",7539,432158.177,4768348.587,1534.46,0,149.07],[24,"","A+0",7901,432509.421,4768260.551,1560.42,1,149.07],[25,"","A+9",8213,432811.493,4768184.839,1591.28,1,149.07],[26,"","A+3",8445,433036.636,4768128.409,1646.77,1,149.07],[27,"","A+0",8820,433400.226,4768037.278,1701.99,1,149.07],[28,"","A+0",8927,433504.102,4768011.243,1702.0,1,149.07],[29,"","A+0",9329,433894.624,4767913.362,1693.96,0,149.07],[30,"","A+12",9799,434350.345,4767799.139,1684.11,1,149.07],[31,"AP09","B+0",9936,434483.046,4767765.879,1700.13,0,146.82],[32,"","A+6",10529,435067.554,4767667.414,1768.82,1,144.56],[33,"","A+0",10604,435141.458,4767654.965,1791.0,1,144.56],[34,"","B+0",11062,435593.682,4767578.784,1802.24,1,144.56],[35,"","A+0",11651,436174.475,4767480.945,1891.88,1,144.56],[36,"","A+0",11732,436254.396,4767467.482,1908.16,0,144.56],[37,"","B+0",12378,436891.343,4767360.184,2016.22,0,144.56],[38,"","A+6",12483,436994.598,4767342.79,1982.72,1,144.56],[39,"","B+12",12979,437483.404,4767260.447,1844.01,1,144.56],[40,"","B+9",13572,438068.235,4767161.928,1940.73,1,144.56],[41,"","A+0",13656,438151.466,4767147.907,1970.3,1,144.56],[42,"AP10","B+0",14192,438680.12,4767058.851,2045.01,0,139.66],[43,"","B+6",14515,439002.95,4767060.258,1987.86,0,134.75],[44,"","B+0",15108,439595.89,4767062.842,2052.58,1,134.75],[45,"","B+12",15434,439921.82,4767064.263,1996.43,1,134.75],[46,"AP11","C+0",16009,440496.623,4767066.768,2063.36,0,146.71],[47,"","A+3",16093,440573.795,4767032.949,2038.47,1,158.66],[48,"","B+6",16469,440918.067,4766882.078,1958.21,0,158.66],[49,"","A+0",16935,441344.659,4766695.133,1946.01,1,158.66],[50,"","A+0",17029,441431.115,4766657.245,1947.07,1,158.66],[51,"","A+0",17419,441787.951,4766500.869,1978.01,1,158.66],[52,"AP12","B+0",17651,442000.897,4766407.549,2002.6,0,165.52],[53,"","A+0",17855,442163.348,4766283.439,1968.7,1,172.38],[54,"","A+3",18137,442387.284,4766112.356,1930.69,1,172.38],[55,"","A+3",18521,442692.461,4765879.206,1893.47,0,172.38],[56,"","A+6",18980,443056.84,4765600.826,1852.14,1,172.38],[57,"","A+3",19307,443317.159,4765401.947,1841.29,1,172.38],[58,"","A+0",19564,443521.35,4765245.948,1853.89,0,172.38],[59,"","B+0",19816,443721.017,4765093.406,1850.86,1,172.38],[60,"","A+3",20003,443869.551,4764979.928,1830.64,1,172.38],[61,"","A+12",20572,444322.303,4764634.033,1762.63,1,172.38],[62,"","A+0",20833,444529.666,4764475.611,1780.42,1,172.38],[63,"","A+0",21157,444787.24,4764278.829,1760.0,0,172.38],[64,"","B+6",21587,445128.246,4764018.306,1732.13,1,172.38],[65,"","A+0",21987,445446.306,4763775.313,1799.06,1,172.38],[66,"AP13","C+3",22173,445593.973,4763662.498,1839.57,0,164.0],[67,"","A+3",22588,445982.693,4763516.247,1803.71,0,155.62],[68,"","A+12",22941,446312.86,4763392.025,1745.69,1,155.62],[69,"","A+9",23344,446690.2,4763250.055,1697.26,1,155.62],[70,"","B+12",23740,447061.221,4763110.463,1642.08,1,155.62],[71,"","A+6",24283,447569.111,4762919.375,1702.79,1,155.62],[72,"AP14","D+3",24412,447690.299,4762873.779,1719.38,1,171.99],[73,"","A+0",24977,448026.929,4762420.98,1670.64,1,188.37],[74,"","A+0",25185,448151.323,4762253.658,1666.43,0,188.37],[75,"AP15","B+0",25464,448317.556,4762030.059,1666.99,1,184.22],[76,"","A+0",25785,448544.768,4761802.335,1677.61,1,180.06],[77,"","A+0",26216,448848.54,4761497.88,1694.66,0,180.06],[78,"","A+9",26332,448930.829,4761415.406,1676.57,1,180.06],[79,"","A+0",26833,449284.935,4761060.502,1683.14,1,180.06],[80,"","A+12",26999,449401.804,4760943.371,1656.64,1,180.06],[81,"","B+0",27484,449744.579,4760599.823,1674.91,0,180.06],[82,"","A+3",27807,449972.546,4760371.344,1666.26,0,180.06],[83,"","A+6",28157,450219.882,4760123.451,1652.03,0,180.06],[84,"","A+12",28521,450477.089,4759865.665,1651.53,1,180.06],[85,"","A+6",28912,450753.226,4759588.906,1681.52,0,180.06],[86,"","A+12",29116,450897.116,4759444.692,1680.26,0,180.06],[87,"","B+3",29643,451269.063,4759071.908,1728.72,0,180.06],[88,"","A+6",30091,451586.031,4758754.227,1719.59,1,180.06],[89,"","A+0",30201,451663.375,4758676.708,1730.57,1,180.06],[90,"AP16","C+12",30387,451794.727,4758545.061,1722.08,0,170.35],[91,"","A+12",30458,451858.783,4758514.306,1713.07,0,160.65],[92,"","A+12",30691,452068.595,4758413.568,1678.8,1,160.65],[93,"","A+6",31187,452515.672,4758198.913,1648.03,1,160.65],[94,"","A+0",31516,452812.63,4758056.334,1625.06,1,160.65],[95,"","A+3",31704,452981.843,4757975.089,1617.63,1,160.65],[96,"AP17","B+0",31981,453232.212,4757854.879,1619.24,0,167.64],[97,"","B+0",32521,453647.734,4757510.838,1588.95,0,174.62],[98,"","B+0",33133,454119.232,4757120.45,1571.45,0,174.62],[99,"","A+0",33305,454251.965,4757010.551,1576.98,0,174.62],[100,"","A+0",33821,454649.007,4756681.81,1598.6,1,174.62],[101,"","A+0",33986,454776.424,4756576.312,1610.94,0,174.62],[102,"AP18","D+3",34495,455168.415,4756251.754,1637.08,0,159.0],[103,"","A+0",34782,455452.387,4756209.93,1645.31,0,143.38],[104,"","A+12",35242,455907.263,4756142.935,1622.61,1,143.38],[105,"","A+6",35370,456034.306,4756124.224,1629.42,0,143.38],[106,"","A+0",35818,456476.938,4756059.033,1630.8,0,143.38],[107,"","A+0",36202,456857.496,4756002.983,1669.42,0,143.38],[108,"","A+12",36508,457159.464,4755958.509,1627.17,1,143.38],[109,"","A+6",36874,457521.889,4755905.131,1634.74,1,143.38],[110,"","A+3",37233,457877.242,4755852.794,1664.72,1,143.38],[111,"","B+0",37496,458137.457,4755814.469,1691.82,0,143.38],[112,"","A+12",37725,458363.729,4755781.143,1667.4,0,143.38],[113,"","B+0",38288,458920.933,4755699.077,1709.38,0,143.38],[114,"","A+0",38546,459176.228,4755661.477,1770.25,0,143.38],[115,"","A+0",38720,459347.927,4755636.189,1795.2,0,143.38],[116,"","A+0",38893,459519.341,4755610.943,1768.16,1,143.38],[117,"","B+9",39387,460008.345,4755538.921,1676.86,0,143.38],[118,"AP19","C+6",39657,460275.223,4755499.615,1679.96,0,156.69],[119,"","A+0",39936,460503.737,4755339.609,1686.22,0,170.0],[120,"","A+3",40177,460700.839,4755201.597,1685.51,1,170.0],[121,"","A+0",40702,461131.3,4754900.187,1687.2,0,170.0],[122,"","A+0",40954,461337.901,4754755.524,1698.42,0,170.0],[123,"","A+0",41501,461785.477,4754442.13,1774.75,1,170.0],[124,"","A+3",41792,462024.167,4754274.998,1816.34,1,170.0],[125,"","A+9",42008,462201.198,4754151.041,1805.52,1,170.0],[126,"AP20","D+12",42229,462382.136,4754024.347,1776.99,1,154.47],[127,"","A+0",42804,462956.09,4753984.685,1809.63,0,138.95],[128,"","A+3",42951,463102.321,4753974.58,1773.16,1,138.95],[129,"","A+3",43280,463430.07,4753951.932,1712.76,0,138.95],[130,"","A+3",43573,463722.454,4753931.728,1686.31,0,138.95],[131,"","A+0",43969,464117.899,4753904.401,1692.11,0,138.95],[132,"","A+9",44132,464280.512,4753893.164,1660.29,1,138.95],[133,"","A+0",44746,464893.051,4753850.836,1647.94,0,138.95],[134,"","A+6",44893,465040.052,4753840.678,1633.36,0,138.95],[135,"","A+6",45351,465496.311,4753809.149,1644.05,0,138.95],[136,"","B+12",45785,465929.457,4753779.218,1678.43,0,138.95],[137,"","A+0",46011,466154.627,4753763.658,1736.02,0,138.95],[138,"","A+3",46269,466412.116,4753745.865,1703.03,0,138.95],[139,"","A+6",46645,466787.733,4753719.909,1646.77,0,138.95],[140,"","A+9",46911,467052.848,4753701.589,1614.06,1,138.95],[141,"","A+0",47344,467484.711,4753671.746,1621.84,1,138.95],[142,"","A+6",47695,467835.53,4753647.503,1652.77,0,138.95],[143,"","A+0",48031,468170.292,4753624.37,1726.96,0,138.95],[144,"","A+6",48154,468292.719,4753615.91,1717.32,1,138.95],[145,"","B+9",48538,468675.617,4753589.451,1667.18,0,138.95],[146,"AP21","D+12",49048,469185.18,4753554.239,1708.18,1,159.9],[147,"AP22","D+12",49165,469266.488,4753470.442,1709.2,1,165.63],[148,"","A+12",49643,469726.78,4753343.664,1643.43,0,150.39],[149,"","A+6",50052,470121.774,4753234.872,1650.44,1,150.39],[150,"","A+0",50212,470276.213,4753192.335,1669.57,1,150.39],[151,"","A+3",50371,470428.883,4753150.285,1672.27,0,150.39],[152,"","A+6",50842,470883.607,4753025.041,1661.06,0,150.39],[153,"","A+0",51174,471203.572,4752936.913,1687.22,0,150.39],[154,"","B+0",51366,471388.233,4752886.053,1711.99,0,150.39],[155,"","A+3",51715,471725.28,4752793.22,1688.68,0,150.39],[156,"","A+3",52085,472081.538,4752695.096,1679.39,0,150.39],[157,"","A+6",52418,472402.16,4752606.788,1671.04,0,150.39],[158,"","A+3",52757,472729.004,4752516.766,1681.23,0,150.39],[159,"","A+9",53253,473207.622,4752384.941,1673.44,0,150.39],[160,"","A+0",53443,473390.348,4752334.613,1689.15,0,150.39],[161,"","A+6",53896,473827.075,4752214.326,1690.45,0,150.39],[162,"","B+3",54216,474135.933,4752129.257,1704.49,0,150.39],[163,"","A+0",54498,474407.488,4752054.463,1733.0,0,150.39],[164,"","A+3",54716,474618.166,4751996.437,1719.35,0,150.39],[165,"","A+6",54994,474886.213,4751922.609,1688.82,0,150.39],[166,"","A+0",55438,475314.148,4751804.743,1695.95,0,150.39],[167,"","A+0",55783,475647.221,4751713.005,1690.46,0,150.39],[168,"","A+3",56179,476028.744,4751607.923,1680.83,0,150.39],[169,"AP23","D+0",56413,476254.446,4751545.758,1685.24,1,135.2],[170,"","A+0",56603,476437.585,4751594.848,1689.95,0,120.0],[171,"AP24","C+0",56796,476623.826,4751644.769,1682.98,0,128.39],[172,"","A+0",57095,476923.195,4751635.49,1700.47,0,136.77],[173,"AP25","D+0",57269,477097.356,4751630.092,1696.1,0,101.46],[174,"AP26","D+0",57416,477150.3,4751766.972,1678.06,0,66.15]];
-const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7], la:t[8]});
-const QC = (gq, t) => GNSS.qc(gq, t, LEGD[t.type], +LEGD._dz || 0);   // _dz = systematic height offset GNSS − R01 set by the supervisor
+const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7]});
+// bearings of the line axis at each tower: BK towards the previous tower, FW towards the next (end towers: opposite direction)
+for (let k = 1; k <= 174; k++) { const t = BY[k], a = BY[k - 1], b = BY[k + 1], br = (p, q) => (Math.atan2(q.e - p.e, q.n - p.n) * 180 / Math.PI + 360) % 360;
+  t.fb = b ? br(t, b) : (br(a, t)); t.bb = a ? br(t, a) : (br(t, b) + 180) % 360; }
+const QC = (gq, t) => GNSS.qc(gq, t, +LEGD._dz || 0);   // _dz = systematic height offset GNSS − R01 set by the supervisor
 const NIGHT = d => d<=4 ? "Karongi" : d<=10 ? "Buhanda" : d<=12 ? "Ruhango" : "Kigali (return)";
 const TEAM = {1:"Team 1 · Robert", 2:"Team 2 · Ramadhan"};
 const ISS = ["Landowner refusal","No access / track","Obstacle at centre","Weather","GNSS / instrument","Vehicle","Security","Design query","Other"];
@@ -499,9 +501,8 @@ function renderForm(){
       if (q.dxy != null) chips.push(el("span", {class: q.dxy > GNSS.TOL.xy ? "bad" : "", text:"dXY " + q.dxy.toFixed(3) + " m"}));
       if (q.dglC != null) chips.push(el("span", {class: Math.abs(q.dglC) > GNSS.TOL.gl ? "bad" : "", text:"dGL " + (Math.abs(q.dglC) < 0.005 ? "0.00" : (q.dglC > 0 ? "+" : "") + q.dglC.toFixed(2)) + " m"}));
       if (gq.how === "auto") chips.push(el("span", {class:"mut", text:"matched by position (" + (gq.src || "") + ")"}));
-      chips.push(el("span", {class: q.pts < 40 ? "bad" : "", text:q.pts + "/40 pts"}));
-      if (q.spread != null) chips.push(el("span", {class: q.spread > GNSS.TOL.legs ? "bad" : "", text:"Legs Δ " + q.spread.toFixed(2) + " m"}));
-      q.flags.filter(f => !/^PROFILE \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01" && f !== "LEGS > 3 m").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
+      chips.push(el("span", {class: q.alN < 2 ? "bad" : "", text:"Align " + q.alN + "/2" + (q.alOff != null ? " · off line " + q.alOff.toFixed(3) + " m" : "")}));
+      q.flags.filter(f => !/^ALIGNMENT \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
     if (v.tc) chips.push(el("span", {class:"mut", text:new Date(v.tc).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}));
     list.append(el("div", {class:"tw"},
       el("div", {class:"id"}, el("b", {text:"T" + k}), t.ap ? el("span", {class:"chip ap", text:t.ap}) : null, el("span", {class:"chip", text:t.type}), t.steep ? el("span", {class:"chip st", text:tr("steep")}) : null,
@@ -583,7 +584,7 @@ $("shareWa").addEventListener("click", async () => {
   const f = form, d = dayOf(cur.date), ks = Object.keys(f.towers).map(Number).sort((a,b)=>a-b);
   const c = ks.filter(k => f.towers[k].c), l = ks.filter(k => f.towers[k].l), miss = ks.filter(k => !f.towers[k].c);
   const lines = ["*BK220 Pegging – " + (d>=1&&d<=13 ? "D" + d + " " : "") + fmtD(cur.date) + "*", TEAM[cur.team].replace("·","-"),
-    "Centres pegged: " + c.length + "/" + ks.length + (c.length ? " (T" + c.join(", T") + ")" : ""), "Leg profiles: " + l.length + "/" + ks.length];
+    "Centres pegged: " + c.length + "/" + ks.length + (c.length ? " (T" + c.join(", T") + ")" : ""), "Alignment pegs: " + l.length + "/" + ks.length];
   if (miss.length) lines.push("Not done: T" + miss.join(", T"));
   (f.issues||[]).forEach(i => lines.push("Issue – " + i.cat + (i.tower ? " T" + i.tower : "") + (i.text ? ": " + i.text : "")));
   if (f.witness) lines.push("Witness: " + f.witness); if (f.remarks) lines.push("Remarks: " + f.remarks);
@@ -608,15 +609,16 @@ $("gnssIn").addEventListener("change", async e => {
     if (!parsed.points.length && !parsed.free.length) { st.className = "status err"; st.textContent = parsed.utm ? "File is in UTM 35S. Export the points in Rwanda TM 2005." : "No point in Rwanda TM 2005 found in " + f.name + "."; return; }
     const allowed = new Set(Object.keys(form.towers).map(Number));
     const nPts = parsed.points.length + parsed.free.length, res = GNSS.attach(form, parsed, f.name, allowed, BY);
-    if (!res.towers.length) { st.className = "status err"; st.textContent = f.name + ": " + nPts + " points read, none at the towers of this report (T" + [...allowed].sort((a, b) => a - b).join(", T") + "). Names expected: T15 / AP05 for the centre, T15_A_03 for profiles, or points taken at the pegs." + (res.wrong.length ? " " + res.wrong.length + " point name(s) such as " + res.wrong[0] + " are more than 100 m from that BK220 tower: wrong file or another project?" : "") + (res.ignored.length ? " Points found for T" + res.ignored.join(", T") + ": add those towers first." : ""); return; }
+    if (!res.towers.length) { st.className = "status err"; st.textContent = f.name + ": " + nPts + " points read, none at the towers of this report (T" + [...allowed].sort((a, b) => a - b).join(", T") + "). Names expected: T15 / AP05 for the centre, T15_BK and T15_FW for the alignment pegs, or points taken at the pegs." + (res.wrong.length ? " " + res.wrong.length + " point name(s) such as " + res.wrong[0] + " are more than 100 m from that BK220 tower: wrong file or another project?" : "") + (res.ignored.length ? " Points found for T" + res.ignored.join(", T") + ": add those towers first." : ""); return; }
     res.towers.forEach(k => { const v = form.towers[k], gq = form.gpts[k], q = QC(gq, BY[k]);
       if (gq.e != null && (!v.c || v.tcAuto)) { v.c = true; v.tc = gq.t || v.tc || new Date().toISOString(); v.tcAuto = true; }
-      if (q.pts >= 40 && (!v.l || v.tlAuto)) { const ts = ["A","B","C","D"].flatMap(L => gq.prof[L].filter(Boolean).map(p => p.q && p.q.utc ? p.q.utc : "")).filter(Boolean).sort();
-        v.l = true; v.tl = (ts.length ? new Date(ts[ts.length - 1].replace(" ", "T") + "Z").toISOString() : null) || v.tl || new Date().toISOString(); v.tlAuto = true; } });
+      if (q.alN === 2 && (!v.l || v.tlAuto)) { const ts = ["BK", "FW"].map(x => gq.al[x].t).filter(Boolean).sort();
+        v.l = true; v.tl = ts[ts.length - 1] || v.tl || new Date().toISOString(); v.tlAuto = true; } });
     const bad = res.towers.filter(k => !QC(form.gpts[k], BY[k]).ok);
     const dat = GNSS.datum(form.gpts, BY), notes = [];
-    if (res.auto) notes.push(res.auto + " point(s) matched to towers by position (names not T15 / T15_A_03).");
+    if (res.auto) notes.push(res.auto + " point(s) matched to towers by position (names other than T15 / T15_BK / T15_FW).");
     if (res.wrong.length) notes.push("Not used, more than 100 m from the BK220 tower of that name: " + res.wrong.slice(0, 6).join(", ") + (res.wrong.length > 6 ? "…" : "") + ".");
+    if (res.legPts) notes.push(res.legPts + " leg point(s) not used (not part of the field work).");
     if (res.unmatched) notes.push(res.unmatched + " other point(s) ignored.");
     if (dat.suspect && !LEGD._dz) notes.push("All towers are " + (dat.med >= 0 ? "+" : "") + dat.med.toFixed(2) + " m from R01 in height: check the height datum (ellipsoidal / geoid) or the antenna height before the GL check is used.");
     if (parsed.ellipsoidal) notes.push("Heights in this file are ellipsoidal (no geoid on the controller).");
@@ -802,7 +804,7 @@ function renderInbox(){
       if (!r) return el("td", null, p.length || (d > 13 && d <= 15) ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {class:"muted", text:"–"}), p.length ? el("div", {class:"muted", style:"font-size:12px", text:"T" + p[0] + "–T" + p[p.length-1]}) : null);
       const ks = Object.keys(r.towers || {}); const c = ks.filter(k => r.towers[k].c).length, l = ks.filter(k => r.towers[k].l).length;
       return el("td", null, el("span", {class:"pill " + s[0], text:s[1]}), " ", el("button", {class:"link", type:"button", text:"Open", onclick:() => openReport(dt, tm)}),
-        el("div", {style:"font-size:12px", class:"mono", text:"Centres " + c + "/" + ks.length + " · Legs " + l + "/" + ks.length + ((r.issues||[]).length ? " · " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")})); };
+        el("div", {style:"font-size:12px", class:"mono", text:"Centres " + c + "/" + ks.length + " · Align " + l + "/" + ks.length + ((r.issues||[]).length ? " · " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")})); };
     const has = [1,2].some(tm => newest(SRV.reports[docId(dt,tm)], SRV.drafts[docId(dt,tm)], DRAFTS[docId(dt,tm)]));
     hb.append(el("tr", null, el("td", {text: d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "–"}), el("td", null, fmtD(dt), has ? el("div", null, el("button", {class:"btn sm", type:"button", style:"margin-top:6px", text:"Day PDF", onclick:() => dayPdf(dt)})) : null), cell(1), cell(2)));
   });
@@ -826,7 +828,7 @@ function renderProgress(){
   let planned = 0; for (let i = 1; i <= Math.min(d, 13); i++) planned += basePlan(i, 1).length + basePlan(i, 2).length;   // original program
   const kpi = (l, v, s, f) => el("div", {class:"kpi"}, el("div", {class:"l", text:l}), el("div", {class:"v", text:v}), el("div", {class:"s", text:s}), f != null ? el("div", {class:"meter"}, el("i", {style:"width:" + Math.round(f*100) + "%"})) : null);
   $("kpis").replaceChildren(kpi("Centres pegged", nc + " / 174", planned ? "Planned to date: " + planned : "Starts " + fmtD(START), nc/174),
-    kpi("Leg profiles done", nl + " / 174", "4 legs × 10 points per tower", nl/174),
+    kpi("Alignment pegs done", nl + " / 174", "2 per tower, towards the previous and the next tower", nl/174),
     kpi("Program day", d < 1 ? "–" : d > 13 ? (d <= 15 ? "Buffer" : "Ended") : "D" + d + " / 13", d < 1 ? "In " + (1-d) + " day" + (1-d > 1 ? "s" : "") : fmtD(t), d < 1 ? 0 : Math.min(1, d/13)),
     kpi("Last update", PROG.at ? new Date(PROG.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}) : "–", PROG.at ? fmtD(PROG.at.slice(0,10)) : "Not synced yet", null));
   const g = $("tgrid"); g.replaceChildren();
@@ -840,7 +842,7 @@ function renderProgress(){
   else { const tw = BY[selTower], s = st[selTower], p = PLAN_DAY[selTower], dl = el("dl"); const add = (a, b) => dl.append(el("dt", {text:a}), el("dd", {style:"margin:0", text:b}));
     add("Tower", "T" + tw.k + (tw.ap ? " / " + tw.ap : "")); add("Type", tw.type); add("Chainage", (tw.ch/1000).toFixed(3) + " km"); add("E / N (TM 2005)", fmtN(tw.e) + " / " + fmtN(tw.n)); add("Ground level", tw.z.toFixed(2) + " m");
     add("Steep site", tw.steep ? "Yes" : "No"); add("Planned", "D" + p.d + " · " + fmtD(addDays(START, p.d-1)) + " · " + TEAM[p.t]);
-    add("Centre", s.c ? "Pegged " + fmtD(s.cDate) + " (" + TEAM[s.team] + ")" : "Not yet"); add("Leg profiles", s.l ? "Done " + fmtD(s.lDate) : "Not yet"); box.append(dl); }
+    add("Centre", s.c ? "Pegged " + fmtD(s.cDate) + " (" + TEAM[s.team] + ")" : "Not yet"); add("Alignment pegs", s.l ? "Done " + fmtD(s.lDate) : "Not yet"); box.append(dl); }
   // chart
   const W = 520, H = 210, L = 36, R = 12, T = 14, B = 26, n = 16, x = i => L + (W-L-R) * i / (n-1), y = v => T + (H-T-B) * (1 - v/174), ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Cumulative towers planned versus pegged");
@@ -893,37 +895,39 @@ function renderSettings(){
   add("User", isSup() ? "Supervisor · Wilbert" : TEAM[myTeam()]); add("Program Day 1", fmtD(START)); add("Waiting to send", QUEUE.length ? QUEUE.join(", ") : "nothing"); add("App version", APP_VERSION);
   $("syncUrl").value = LS.get("url", "") || SYNC_URL_DEFAULT; $("supSettings").hidden = !isSup(); $("fProgStart").value = START; $("langSel").value = I18N.lang;
   if (!isSup()) return;
-  const types = [...new Set(TW.map(t => t[2]))].sort(); const box = $("ldist"); box.replaceChildren();
-  types.forEach(ty => { const i = el("input", {id:"ld_" + ty.replace("+", "p"), type:"number", step:"0.01", min:"0", max:"10", inputmode:"decimal"}); i.value = LEGD[ty] ?? ""; box.append(el("label", {class:"f", for:i.id}, ty, i)); });
+  const box = $("ldist"); box.replaceChildren();
   const dz = el("input", {id:"ld_dz", type:"number", step:"0.01", min:"-50", max:"50", inputmode:"decimal"}); dz.value = LEGD._dz ?? "";
   box.append(el("label", {class:"f", for:"ld_dz", style:"grid-column:1/-1"}, "Height offset GNSS − R01 (m), only if all towers show the same dGL", dz));
   const F = finalFigures(), tb = $("finalTbl"); tb.replaceChildren(...F.map(([a, b]) => el("tr", null, el("td", {text:a}), el("td", {text:b}))));
 }
 // best GNSS observation per tower from submitted reports (latest date wins)
 function gnssByTower(){
-  const m = {}; Object.values(SRV.reports).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => Object.entries(r.gpts || {}).forEach(([k, g]) => { if (g && (g.e != null || Object.values(g.prof || {}).some(a => a.length))) m[k] = {date:r.date, team:r.team, g}; })); return m;
+  const m = {}; Object.values(SRV.reports).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => Object.entries(r.gpts || {}).forEach(([k, g]) => { if (g && (g.e != null || Object.keys(g.al || {}).length)) m[k] = {date:r.date, team:r.team, g}; })); return m;
 }
 function finalFigures(){
-  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, legs = 0, maxs = 0, maxsk = ""; const notPeg = [];
+  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, al2 = 0, alOut = 0, maxo = 0, maxok = ""; const notPeg = [];
   for (let k = 1; k <= 174; k++) { if (st[k].c) peg++; else notPeg.push("T" + k);
     const x = G[k]; if (!x || x.g.e == null) continue; ver++; const q = QC(x.g, BY[k]);
     if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; } if (Math.abs(q.dglC) > GNSS.TOL.gl) gl++;
-    if (q.spread != null) { if (q.spread > GNSS.TOL.legs) legs++; if (q.spread > maxs) { maxs = q.spread; maxsk = "T" + k; } } }
+    if (q.alN === 2) al2++; if (q.alOff != null) { if (q.alOff > GNSS.TOL.al) alOut++; if (q.alOff > maxo) { maxo = q.alOff; maxok = "T" + k; } } }
   return [["Towers pegged", peg + " / 174"], ["Positions verified by GNSS file", ver + " / 174"], ["Outside horizontal tolerance (0.05 m)", String(outT)], ["Maximum horizontal deviation dXY", maxd.toFixed(3) + " m" + (maxdk ? " (" + maxdk + ")" : "")],
-    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Leg-level difference above 3 m", String(legs)], ["Largest leg-level difference", maxs.toFixed(2) + " m" + (maxsk ? " (" + maxsk + ")" : "")],
+    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Towers with both alignment pegs", al2 + " / " + ver], ["Alignment pegs off line by more than 0.05 m", String(alOut)], ["Largest alignment offset", maxo.toFixed(3) + " m" + (maxok ? " (" + maxok + ")" : "")],
     ["Towers not pegged", notPeg.length ? notPeg.length + " (" + notPeg.slice(0, 20).join(", ") + (notPeg.length > 20 ? ", …" : "") + ")" : "0"]];
 }
-$("saveLd").addEventListener("click", async () => { const ld = {}; [...new Set(TW.map(t => t[2]))].forEach(ty => { const v = parseFloat($("ld_" + ty.replace("+", "p")).value); if (isFinite(v) && v > 0) ld[ty] = v; });
+$("saveLd").addEventListener("click", async () => { const ld = {};
   const dzv = parseFloat($("ld_dz").value); if (isFinite(dzv) && dzv !== 0) ld._dz = dzv;
-  try { const j = await api({action:"setLegDist", legDist:ld}, 30000); LEGD = j.legDist || ld; LS.set("legd", LEGD); $("supSetStatus").textContent = "Leg distances saved for all phones."; }
+  try { const j = await api({action:"setLegDist", legDist:ld}, 30000); LEGD = j.legDist || ld; LS.set("legd", LEGD); $("supSetStatus").textContent = "Saved for all phones."; }
   catch (e) { $("supSetStatus").textContent = "Not saved: " + e.message; } });
 $("expField").addEventListener("click", () => { const G = gnssByTower(), st = towerStatus();
   dl("BK220_R07_FieldSheet_R-U_Z_" + todayISO() + ".csv", [["Tower", "Pegged on (R)", "Actual E TM2005 (S)", "Actual N TM2005 (T)", "Actual GL (U)", "Status (Z)"]].concat(TW.map(t => { const k = t[0], x = G[k];
     if (!x || x.g.e == null) return ["T" + k, st[k].c ? st[k].cDate : "", "", "", "", st[k].c ? "PEGGED – NO GNSS FILE" : "NOT PEGGED"];
     const q = QC(x.g, BY[k]); return ["T" + k, x.date, x.g.e.toFixed(3), x.g.n.toFixed(3), (x.g.z - (+LEGD._dz || 0)).toFixed(3), q.flags.length ? q.flags.join("; ") : "OK"]; }))); });
-$("expLegs").addEventListener("click", () => { const G = gnssByTower(), rows = [["Tower", "Leg", "GL@1", "GL@2", "GL@3", "GL@4", "GL@5", "GL@6", "GL@7", "GL@8", "GL@9", "GL@10"]];
-  TW.forEach(t => ["A", "B", "C", "D"].forEach(L => { const x = G[t[0]], a = x ? (x.g.prof[L] || []) : []; rows.push(["T" + t[0], L].concat(Array.from({length:10}, (_, i) => a[i] ? (a[i].z - (+LEGD._dz || 0)).toFixed(3) : ""))); }));
-  dl("BK220_R07_LegProfiles_G-P_" + todayISO() + ".csv", rows); });
+$("expAlign").addEventListener("click", () => { const G = gnssByTower(), dz = +LEGD._dz || 0, rows = [["Point", "Tower", "Role", "E_TM2005", "N_TM2005", "GL", "Date", "Offset_from_line_m", "Distance_from_centre_m"]];
+  TW.forEach(t => { const k = t[0], x = G[k]; if (!x) return; const q = QC(x.g, BY[k]);
+    if (x.g.e != null) rows.push(["T" + k, "T" + k, "Centre", x.g.e.toFixed(3), x.g.n.toFixed(3), (x.g.z - dz).toFixed(3), x.date, "", ""]);
+    ["BK", "FW"].forEach(r => { const p = x.g.al && x.g.al[r]; if (!p) return; const a = q.al[r] || {};
+      rows.push(["T" + k + "_" + r, "T" + k, r === "BK" ? "Alignment towards T" + (k - 1) : "Alignment towards T" + (k + 1), p.e.toFixed(3), p.n.toFixed(3), (p.z - dz).toFixed(3), x.date, isFinite(a.off) ? a.off.toFixed(3) : "wrong side", a.d != null ? a.d.toFixed(2) : ""]); }); });
+  dl("BK220_Pegged_Points_TM2005_" + todayISO() + ".csv", rows); });
 $("copyFinal").addEventListener("click", async () => { const txt = finalFigures().map(([a, b]) => a + ": " + b).join("\n");
   try { await navigator.clipboard.writeText(txt); $("supSetStatus").textContent = "Final report figures copied."; } catch (e) { $("supSetStatus").textContent = txt; } });
 $("saveUrl").addEventListener("click", async () => { const u = $("syncUrl").value.trim(); LS.set("url", u); $("urlStatus").textContent = "Testing…";
@@ -937,9 +941,9 @@ function onStartChange(){ if (!dirty && form) { cur.date = dayOf(todayISO()) < 1
 const csvQ = v => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function dl(name, rows){ const blob = new Blob(["﻿" + rows.map(r => r.map(csvQ).join(",")).join("\r\n")], {type:"text/csv"}); const a = el("a", {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 $("expTowers").addEventListener("click", () => { const st = towerStatus();
-  dl("BK220_Pegging_Tower_Status_" + todayISO() + ".csv", [["Tower","AP","Type","Chainage_m","E_TM2005","N_TM2005","GL_m","Steep","Planned_day","Planned_date","Team","Centre_pegged","Centre_date","Leg_profiles","Legs_date"]]
+  dl("BK220_Pegging_Tower_Status_" + todayISO() + ".csv", [["Tower","AP","Type","Chainage_m","E_TM2005","N_TM2005","GL_m","Steep","Planned_day","Planned_date","Team","Centre_pegged","Centre_date","Alignment_pegs","Alignment_date"]]
     .concat(TW.map(t => { const k = t[0], s = st[k], p = PLAN_DAY[k]; return ["T"+k, t[1], t[2], t[3], t[4].toFixed(3), t[5].toFixed(3), t[6].toFixed(2), t[7] ? "yes" : "no", "D"+p.d, addDays(START,p.d-1), p.t === 1 ? "Robert" : "Ramadhan", s.c ? "yes" : "no", s.cDate || "", s.l ? "yes" : "no", s.lDate || ""]; }))); });
-$("expReports").addEventListener("click", () => { const rows = [["Date","Day","Team","Towers","Centres_pegged","Leg_profiles","Start","End","Crew","Vehicle_km","Weather","GNSS_check","Witness","Issues","Remarks","Photos"]];
+$("expReports").addEventListener("click", () => { const rows = [["Date","Day","Team","Towers","Centres_pegged","Alignment_pegs","Start","End","Crew","Vehicle_km","Weather","GNSS_check","Witness","Issues","Remarks","Photos"]];
   Object.values(SRV.reports).sort((a,b) => (a.date + a.team) < (b.date + b.team) ? -1 : 1).forEach(r => { const ks = Object.keys(r.towers||{}).map(Number).sort((a,b)=>a-b);
     rows.push([r.date, r.day >= 1 && r.day <= 13 ? "D" + r.day : "", TEAM[r.team], ks.map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].c).map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].l).map(k => "T"+k).join(" "),
       r.start, r.end, r.crew, r.km, r.weather, r.gnss, r.witness, (r.issues||[]).map(i => i.cat + (i.tower ? " T"+i.tower : "") + ": " + (i.text||"")).join(" | "), r.remarks, (r.photos||[]).filter(p => p.url).map(p => p.url).join(" ")]); });

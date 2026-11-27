@@ -6,7 +6,7 @@ Installable phone app (PWA): works offline, sends reports to a Google Sheet when
 Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 
 ## Who does what
-- **Team 1 (Robert) / Team 2 (Ramadhan)**: fill the day on the phone (centre pegged, leg profiles A–D, notes, issues, photos) and tap *Save & send to Wilbert*. Entries stay on the phone until there is network.
+- **Team 1 (Robert) / Team 2 (Ramadhan)**: fill the day on the phone (centre pegged, two alignment pegs, notes, issues, photos) and tap *Save & send to Wilbert*. Entries stay on the phone until there is network.
 - **Supervisor (Wilbert)**: opens *To review*, checks each draft, corrects if needed and taps *Submit report*. Only the supervisor key can write the official reports.
 
 ## Daily report PDF (A4)
@@ -20,14 +20,16 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, issued electronically by the supervisor (no signatures).
 
 ## Field quality control (v2)
-- *Import GNSS file* (per report): CSV/TXT export of the controller in Rwanda TM 2005. Centre `T15`, profile `T15_A_03`…`T15_D_10` (variants T15A3, 15-A-03 accepted). Ticks centre and legs automatically and checks: dXY max. 0.05 m from R01, GL within 0.30 m of R01, 40 profile points, profile points at the right distance, leg-level difference above 3 m (leg level read at the centre-to-leg distance of the tower type set in Settings, otherwise at 10 m). Results appear on each tower and in the daily/weekly PDF.
-  - v2.1, tested on a real controller export (columns `Point Name, …, North, East, Height, …, Solution, …, HRMS, VRMS, …`): columns are read by header name; `Height` is used, never ellipsoidal/antenna/stake heights. Centre names `T15`, `15` or `AP05`. Points with other names (`Pt42`, `pt48`) are matched by position: centre within 1 m of the design centre, profile points on the leg diagonal (±12°, leg A bearing from `BK220_LegProfile_Points`, B = A−90°, C = A+180°, D = A+90°) at a whole metre ±0.30 m. A tower name more than 100 m from that BK220 tower is refused (file of another job).
-  - RTK quality per point: fixed solution, HRMS ≤ 0.02 m, VRMS ≤ 0.03 m, base within 15 km. Pegging time = UTC time of the observation + 2 h (the controller "Local Time" column is ignored).
-  - If every tower shows the same height difference, the import warns (ellipsoidal vs geoid heights, antenna height). The supervisor can then set *Height offset GNSS − R01* in Settings; it is removed from the GL check, the PDFs and the R07 exports.
+- *Import GNSS file* (per report): CSV/TXT export of the controller in Rwanda TM 2005. Field work per tower (v2.2): the centre peg and two line-alignment pegs on the line axis, 10–15 m from the centre: `T15_BK` towards the previous tower and `T15_FW` towards the next (end towers: opposite direction). Centre names `T15`, `15` or `AP05`.
+  - Columns are read by header name (`Point Name, North, East, Height, Solution, HRMS, VRMS, HD to Base, UTC Start Time`); `Height` is used, never ellipsoidal/antenna/stake heights.
+  - Points with other names (`Pt42`) are matched by position: centre within 1 m of the design centre, alignment peg 7–18 m from the centre within 3° of the line direction. A tower name more than 100 m from that BK220 tower is refused (file of another job).
+  - Checks: dXY max. 0.05 m from R01, GL within 0.30 m of R01, both alignment pegs present, max. 0.05 m off the line axis, 10–15 m from the centre (9.5–15.5 accepted), on the right side; RTK quality per point (fixed, HRMS ≤ 0.02 m, VRMS ≤ 0.03 m, base within 15 km). Pegging time = UTC observation time + 2 h.
+  - If every tower shows the same height difference, the import warns (ellipsoidal vs geoid heights, antenna height). The supervisor can set *Height offset GNSS − R01* in Settings; it is removed from the GL check, the PDFs and the exports.
+  - Controller import files: `BK220_Controller_Import_{All,Team1_Robert,Team2_Ramadhan}_TM2005.csv` (Point Name, North, East, Height, Code), centre + BK + FW at 12 m.
 - Tower photos record the phone position: distance from the design tower shown on the tower and in the PDF caption (red above 30 m).
 - *Go* button per tower opens Google Maps directions to the tower (TM 2005 converted to WGS84 in the app, geo.js).
 - Time of each centre tick is kept: time per tower in the QC table and average time per tower in the weekly report.
-- Supervisor: re-plan of the remaining towers (Progress tab) pushed to all phones; alert after 19:00 when a team has not sent its report; exports for workbook R07 (Field Sheet R:U/Z, Leg Profiles G:P) and the figures of the final pegging report (Settings).
+- Supervisor: re-plan of the remaining towers (Progress tab) pushed to all phones; alert after 19:00 when a team has not sent its report; exports for workbook R07 (Field Sheet R:U/Z, pegged points CSV) and the figures of the final pegging report (Settings).
 - Interface in English, French or Kinyarwanda. Team notes are translated to English on the server (Google LanguageApp) when the PDF is built.
 
 ## Google Sheet tabs (written by the server)

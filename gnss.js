@@ -3,16 +3,17 @@
    With a header (e.g. the controller export "Point Name, …, North, East, Height, …, Solution, …, HRMS, VRMS …")
    the columns are taken by name: Height is used, never Ellipsoidal / Antenna / Stake height.
    Without a header, E/N/Z are picked by magnitude.
-   Point names: centre "T15" / "15" / "T015" / "AP05"; leg profile "T15_A_03", "T15A3", "15-A-03" (leg A–D, 1–10 m).
+   Field work per tower: the centre peg and two line-alignment pegs on the line axis, 10–15 m from the centre:
+   BK towards the previous tower, FW towards the next tower.
+   Point names: centre "T15" / "15" / "T015" / "AP05"; alignment "T15_BK", "T15_FW" (also T15BK, 15-fw, AP05_BK).
    Points with other names (Pt12, pt48…) are matched by position: centre within 1 m of a design centre,
-   profile point on a leg diagonal (±12°) at a whole metre (±0.30 m) from the centre.
+   alignment peg 7–18 m from the centre within 3° of the line direction.
    Coordinates must be Rwanda TM 2005 (E 330 000–680 000, N 4 640 000–4 920 000). */
 (function (g) {
   "use strict";
-  const TOL = { xy: 0.05, gl: 0.30, legs: 3.0, far: 5.0, pos: 0.30, hrms: 0.02, vrms: 0.03, base: 15000, auto: 1.0, autoAng: 12, wrong: 100 };
-  const NAME = /^T?0*(\d{1,3})(?:[\s_\-.]*([ABCDabcd])[\s_\-.]*0*(\d{1,2}))?$/;
-  const APNAME = /^AP[\s_\-.]*0*(\d{1,3})(?:[\s_\-.]*([ABCDabcd])[\s_\-.]*0*(\d{1,2}))?$/i;
-  const LEGOFF = { A: 0, B: -90, C: 180, D: 90 };   // leg bearings from leg A, as in BK220_LegProfile_Points (R07)
+  const TOL = { xy: 0.05, gl: 0.30, far: 5.0, hrms: 0.02, vrms: 0.03, base: 15000, auto: 1.0, autoAng: 12, wrong: 100, al: 0.05, alMin: 9.5, alMax: 15.5, alAng: 3 };
+  const NAME = /^T?0*(\d{1,3})(?:[\s_\-.]*(?:(BK|FW)|([ABCD])[\s_\-.]*0*(\d{1,2})))?$/i;
+  const APNAME = /^AP[\s_\-.]*0*(\d{1,3})(?:[\s_\-.]*(?:(BK|FW)|([ABCD])[\s_\-.]*0*(\d{1,2})))?$/i;
   const isE = v => v > 330000 && v < 680000, isN = v => v > 4640000 && v < 4920000, isZ = v => v > 800 && v < 4600;
   const num = s => { const v = Number(String(s == null ? "" : s).replace(/\s/g, "")); return s !== "" && s != null && isFinite(v) ? v : null; };
   const norm = h => String(h).replace(/^﻿/, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -29,8 +30,9 @@
   }
   function matchName(s) {
     if (!s) return null; s = String(s).trim(); let m = s.match(NAME);
-    if (m) return { tower: +m[1], leg: m[2] ? m[2].toUpperCase() : null, idx: m[3] ? +m[3] : 0 };
-    m = s.match(APNAME); if (m) return { ap: +m[1], leg: m[2] ? m[2].toUpperCase() : null, idx: m[3] ? +m[3] : 0 };
+    const r = (m, key) => ({ [key]: +m[1], al: m[2] ? m[2].toUpperCase() : null, leg: m[3] ? m[3].toUpperCase() : null, idx: m[4] ? +m[4] : 0 });
+    if (m) return r(m, "tower");
+    m = s.match(APNAME); if (m) return r(m, "ap");
     return null;
   }
 
@@ -70,55 +72,44 @@
   const adiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
   function utcIso(s) { const m = String(s || "").match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))).toISOString() : null; }
 
-  /* Store points into the report. design = {k: {e, n, z, la, ap}} (optional, enables AP names and matching by position).
-     Last observation of a name wins. Returns a summary. */
+  /* Store points into the report. design = {k: {k, e, n, z, ap, bb, fb}} (bb / fb = bearing to the previous / next tower, deg).
+     Optional, enables AP names, the wrong-job guard and matching by position. Last observation of a name wins. */
   function attach(rep, parsed, fileName, towersAllowed, design) {
-    rep.gpts = rep.gpts || {}; const touched = new Set(), ignored = new Set(), now = new Date().toISOString(); let auto = 0;
+    rep.gpts = rep.gpts || {}; const touched = new Set(), ignored = new Set(), wrong = new Set(), now = new Date().toISOString(); let auto = 0, legPts = 0;
     const apMap = {}; if (design) Object.values(design).forEach(t => { const m = String(t.ap || "").match(/^AP0*(\d+)$/i); if (m) apMap[+m[1]] = t.k; });
-    const slot = k => rep.gpts[k] = rep.gpts[k] || { prof: { A: [], B: [], C: [], D: [] } };
-    const put = (k, p, leg, idx, how) => {
+    const slot = k => rep.gpts[k] = rep.gpts[k] || { al: {} };
+    const put = (k, p, al, how) => {
       if (towersAllowed && !towersAllowed.has(k)) { ignored.add(k); return; }
-      const gq = slot(k), pt = { e: p.e, n: p.n, z: p.z };
-      if (p.q) { pt.q = p.q; }
-      if (!leg) { gq.e = p.e; gq.n = p.n; gq.z = p.z; gq.q = p.q || null; gq.t = p.q ? utcIso(p.q.utc) : null; gq.how = how; gq.src = p.name; }
-      else gq.prof[leg][idx - 1] = pt;
+      const gq = slot(k); gq.al = gq.al || {};
+      if (!al) { gq.e = p.e; gq.n = p.n; gq.z = p.z; gq.q = p.q || null; gq.t = p.q ? utcIso(p.q.utc) : null; gq.how = how; gq.src = p.name; }
+      else gq.al[al] = { e: p.e, n: p.n, z: p.z, q: p.q || null, t: p.q ? utcIso(p.q.utc) : null, how, src: p.name };
       gq.file = fileName; gq.at = now; touched.add(k); if (how === "auto") auto++;
     };
-    const wrong = new Set();
     for (const p of parsed.points) {
       const k = p.tower != null ? p.tower : apMap[p.ap];
       if (k == null) { parsed.free.push(p); continue; }
       // a name that fits but is far from that tower belongs to another job (e.g. "AP2" of another line): never attach it
-      if (design && design[k] && Math.hypot(p.e - design[k].e, p.n - design[k].n) > TOL.wrong) { wrong.add(p.name); parsed.free.push(p); continue; }
-      put(k, p, p.leg, p.idx, "name");
+      if (design && design[k] && Math.hypot(p.e - design[k].e, p.n - design[k].n) > TOL.wrong) { wrong.add(p.name); continue; }
+      if (p.leg) { legPts++; continue; }                       // leg points are not part of the field work
+      put(k, p, p.al, "name");
     }
     let left = parsed.free;
     if (design && left.length) {
       const cand = Object.values(design).filter(t => !towersAllowed || towersAllowed.has(t.k));
-      // centres: within 1 m of a design centre, closest wins, only where no named centre exists
       const best = {};
       left.forEach((p, i) => cand.forEach(t => { const d = Math.hypot(p.e - t.e, p.n - t.n); if (d <= TOL.auto && (!best[t.k] || d < best[t.k].d)) best[t.k] = { i, d }; }));
       const used = new Set();
-      Object.entries(best).forEach(([k, b]) => { const gq = rep.gpts[k]; if (gq && gq.e != null && gq.how === "name") return; put(+k, left[b.i], null, 0, "auto"); used.add(b.i); });
+      Object.entries(best).forEach(([k, b]) => { const gq = rep.gpts[k]; if (gq && gq.e != null && gq.how === "name") return; put(+k, left[b.i], null, "auto"); used.add(b.i); });
       left = left.filter((p, i) => !used.has(i));
-      // profile points on a leg diagonal
       const used2 = new Set();
-      left.forEach((p, i) => { for (const t of cand) { if (t.la == null) continue; const gq = rep.gpts[t.k], c = gq && gq.e != null ? gq : t;
-        const d = Math.hypot(p.e - c.e, p.n - c.n); if (d < 0.6 || d > 10.4) continue; const idx = Math.round(d); if (Math.abs(d - idx) > TOL.pos) continue;
-        const b = brg(p.e - c.e, p.n - c.n), L = Object.keys(LEGOFF).find(L => adiff(b, (t.la + LEGOFF[L] + 360) % 360) <= TOL.autoAng); if (!L) continue;
-        const cur = gq && gq.prof[L][idx - 1]; if (cur && !cur.auto) continue;
-        put(t.k, p, L, idx, "auto"); rep.gpts[t.k].prof[L][idx - 1].auto = true; used2.add(i); break; } });
+      left.forEach((p, i) => { for (const t of cand) { const gq = rep.gpts[t.k], c = gq && gq.e != null ? gq : t;
+        const d = Math.hypot(p.e - c.e, p.n - c.n); if (d < 7 || d > 18) continue; const b = brg(p.e - c.e, p.n - c.n);
+        const al = t.bb != null && adiff(b, t.bb) <= TOL.alAng ? "BK" : t.fb != null && adiff(b, t.fb) <= TOL.alAng ? "FW" : null; if (!al) continue;
+        const cur = gq && gq.al && gq.al[al]; if (cur && cur.how === "name") continue;
+        put(t.k, p, al, "auto"); used2.add(i); break; } });
       left = left.filter((p, i) => !used2.has(i));
     }
-    return { towers: [...touched].sort((a, b) => a - b), ignored: [...ignored].sort((a, b) => a - b), auto, unmatched: left.length, wrong: [...wrong] };
-  }
-
-  function legLevel(gq, leg, dist) {
-    const arr = gq.prof[leg] || []; const d = dist && dist > 0 && dist <= 10 ? dist : 10;
-    const zAt = i => i === 0 ? gq.z : (arr[i - 1] ? arr[i - 1].z : null);
-    const i0 = Math.floor(d), i1 = Math.min(10, Math.ceil(d)), z0 = zAt(i0), z1 = zAt(i1);
-    if (z0 == null || z1 == null) return null;
-    return i0 === i1 ? z0 : z0 + (d - i0) * (z1 - z0);
+    return { towers: [...touched].sort((a, b) => a - b), ignored: [...ignored].sort((a, b) => a - b), auto, unmatched: left.length, wrong: [...wrong], legPts };
   }
 
   /* Measurement quality of one point: list of problems. */
@@ -131,28 +122,32 @@
     return f;
   }
 
-  /* QC of one tower. t = design {e,n,z}; legDist = centre-to-leg distance (m) of the tower type, or null (→ 10 m).
-     datumOff = systematic height offset of the file (m) to remove before the GL check, or 0. */
-  function qc(gq, t, legDist, datumOff) {
-    const r = { has: !!gq && gq.e != null, flags: [] };
+  /* Alignment peg against the design line: distance from the pegged centre and offset from the line axis
+     (axis through the design centre towards the previous (BK) or next (FW) tower). */
+  function alCheck(p, gq, t, key) {
+    const b = (key === "BK" ? t.bb : t.fb) * Math.PI / 180, c = gq.e != null ? gq : t;
+    const d = Math.hypot(p.e - c.e, p.n - c.n), dx = p.e - t.e, dy = p.n - t.n;
+    const off = Math.abs(dx * Math.cos(b) - dy * Math.sin(b)), along = dx * Math.sin(b) + dy * Math.cos(b);
+    return { d, off: along > 0 ? off : Infinity };
+  }
+
+  /* QC of one tower. t = design {e, n, z, bb, fb}. datumOff = systematic height offset of the file (m), or 0. */
+  function qc(gq, t, datumOff) {
+    const r = { has: !!gq && gq.e != null, flags: [], alN: 0, al: {} };
     if (!gq) { r.flags.push("NO GNSS"); return r; }
-    let pts = 0, posErr = 0, badQ = 0;
-    ["A", "B", "C", "D"].forEach(L => (gq.prof[L] || []).forEach((p, i) => { if (!p) return; pts++; if (qual(p.q).length) badQ++;
-      if (gq.e != null) { const d = Math.hypot(p.e - gq.e, p.n - gq.n); if (Math.abs(d - (i + 1)) > TOL.pos) posErr++; } }));
-    r.pts = pts; r.posErr = posErr;
     if (gq.e != null) {
       r.dxy = Math.hypot(gq.e - t.e, gq.n - t.n); r.dgl = gq.z - t.z; r.dglC = r.dgl - (datumOff || 0);
       if (r.dxy > TOL.far) r.flags.push("FAR FROM DESIGN"); else if (r.dxy > TOL.xy) r.flags.push("RE-CHECK XY");
       if (Math.abs(r.dglC) > TOL.gl) r.flags.push("GL vs R01");
       qual(gq.q).forEach(x => r.flags.push(x));
-      const lv = {}; ["A", "B", "C", "D"].forEach(L => lv[L] = legLevel(gq, L, legDist));
-      r.legs = lv; const v = Object.values(lv).filter(x => x != null);
-      if (v.length === 4) { r.spread = Math.max(...v) - Math.min(...v); r.lowest = Object.keys(lv).reduce((a, b) => lv[a] <= lv[b] ? a : b); if (r.spread > TOL.legs) r.flags.push("LEGS > 3 m"); }
-      r.legDist = legDist && legDist <= 10 ? legDist : 10;
     } else r.flags.push("NO CENTRE");
-    if (pts < 40) r.flags.push("PROFILE " + pts + "/40");
-    if (posErr) r.flags.push(posErr + " PROFILE PT(S) MISPLACED");
-    if (badQ) r.flags.push(badQ + " PROFILE PT(S) POOR FIX");
+    ["BK", "FW"].forEach(key => { const p = gq.al && gq.al[key]; if (!p) return; r.alN++; const a = alCheck(p, gq, t, key); r.al[key] = a;
+      if (a.off === Infinity) r.flags.push(key + " ON WRONG SIDE");
+      else if (a.off > TOL.al) r.flags.push(key + " OFF LINE " + a.off.toFixed(3) + " m");
+      if (a.d < TOL.alMin || a.d > TOL.alMax) r.flags.push(key + " AT " + a.d.toFixed(1) + " m");
+      qual(p.q).forEach(x => r.flags.push(key + " " + x)); });
+    if (r.alN < 2) r.flags.push("ALIGNMENT " + r.alN + "/2");
+    const offs = Object.values(r.al).map(a => a.off).filter(isFinite); r.alOff = offs.length ? Math.max(...offs) : null;
     r.ok = r.has && r.flags.length === 0;
     return r;
   }
@@ -167,5 +162,5 @@
     return { n: d.length, med, spread, suspect: d.length >= 2 && Math.abs(med) > 2 && spread < 1.5 };
   }
 
-  g.GNSS = { parse, attach, qc, qual, datum, legLevel, TOL, LEGOFF };
+  g.GNSS = { parse, attach, qc, qual, datum, TOL };
 })(typeof window !== "undefined" ? window : globalThis);
