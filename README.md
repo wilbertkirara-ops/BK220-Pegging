@@ -14,6 +14,10 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - The phone share sheet opens: choose WhatsApp. Without sharing support the PDF is saved in Downloads.
 - Not-submitted reports carry a DRAFT watermark; submitted ones show the submission date.
 
+## Weekly report PDF (supervisor)
+- *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–13 + 2 buffer days). Built only from submitted daily reports.
+- Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 2 photos per day, sign-off (supervisor / consultant review).
+
 ## Google Sheet tabs (written by the server)
 - `Drafts`: one row per day and team, as sent by the phones.
 - `Reports`: official daily reports (supervisor only).
