@@ -131,7 +131,7 @@
     return { d, off: along > 0 ? off : Infinity };
   }
 
-  /* QC of one tower. t = design {e, n, z, bb, fb}. datumOff = systematic height offset of the file (m), or 0. */
+  /* QC of one tower. t = design {e, n, z, dtm, bb, fb} (dtm = LiDAR DTM level at the centre, the check of the DTM leg levels). datumOff = systematic height offset of the file (m), or 0. */
   function qc(gq, t, datumOff) {
     const r = { has: !!gq && gq.e != null, flags: [], alN: 0, al: {} };
     if (!gq) { r.flags.push("NO GNSS"); return r; }
@@ -139,6 +139,7 @@
       r.dxy = Math.hypot(gq.e - t.e, gq.n - t.n); r.dgl = gq.z - t.z; r.dglC = r.dgl - (datumOff || 0);
       if (r.dxy > TOL.far) r.flags.push("FAR FROM DESIGN"); else if (r.dxy > TOL.xy) r.flags.push("RE-CHECK XY");
       if (Math.abs(r.dglC) > TOL.gl) r.flags.push("GL vs R01");
+      if (t.dtm != null) { r.ddtm = gq.z - t.dtm - (datumOff || 0); if (Math.abs(r.ddtm) > TOL.gl) r.flags.push("GL vs DTM"); }
       qual(gq.q).forEach(x => r.flags.push(x));
     } else r.flags.push("NO CENTRE");
     ["BK", "FW"].forEach(key => { const p = gq.al && gq.al[key]; if (!p) return; r.alN++; const a = alCheck(p, gq, t, key); r.al[key] = a;

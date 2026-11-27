@@ -306,11 +306,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "2.3.0";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
-const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7]});
+const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7], dtm:t[9]});
 // bearings of the line axis at each tower: BK towards the previous tower, FW towards the next (end towers: opposite direction)
 for (let k = 1; k <= 174; k++) { const t = BY[k], a = BY[k - 1], b = BY[k + 1], br = (p, q) => (Math.atan2(q.e - p.e, q.n - p.n) * 180 / Math.PI + 360) % 360;
   t.fb = b ? br(t, b) : (br(a, t)); t.bb = a ? br(t, a) : (br(t, b) + 180) % 360; }
@@ -500,9 +500,10 @@ function renderForm(){
     if (gq) { const q = QC(gq, t);
       if (q.dxy != null) chips.push(el("span", {class: q.dxy > GNSS.TOL.xy ? "bad" : "", text:"dXY " + q.dxy.toFixed(3) + " m"}));
       if (q.dglC != null) chips.push(el("span", {class: Math.abs(q.dglC) > GNSS.TOL.gl ? "bad" : "", text:"dGL " + (Math.abs(q.dglC) < 0.005 ? "0.00" : (q.dglC > 0 ? "+" : "") + q.dglC.toFixed(2)) + " m"}));
+      if (q.ddtm != null) chips.push(el("span", {class: Math.abs(q.ddtm) > GNSS.TOL.gl ? "bad" : "", text:"vs DTM " + (Math.abs(q.ddtm) < 0.005 ? "0.00" : (q.ddtm > 0 ? "+" : "") + q.ddtm.toFixed(2)) + " m"}));
       if (gq.how === "auto") chips.push(el("span", {class:"mut", text:"matched by position (" + (gq.src || "") + ")"}));
       chips.push(el("span", {class: q.alN < 2 ? "bad" : "", text:"Align " + q.alN + "/2" + (q.alOff != null ? " · off line " + q.alOff.toFixed(3) + " m" : "")}));
-      q.flags.filter(f => !/^ALIGNMENT \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
+      q.flags.filter(f => !/^ALIGNMENT \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01" && f !== "GL vs DTM").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
     if (v.tc) chips.push(el("span", {class:"mut", text:new Date(v.tc).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}));
     list.append(el("div", {class:"tw"},
       el("div", {class:"id"}, el("b", {text:"T" + k}), t.ap ? el("span", {class:"chip ap", text:t.ap}) : null, el("span", {class:"chip", text:t.type}), t.steep ? el("span", {class:"chip st", text:tr("steep")}) : null,
@@ -905,13 +906,13 @@ function gnssByTower(){
   const m = {}; Object.values(SRV.reports).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => Object.entries(r.gpts || {}).forEach(([k, g]) => { if (g && (g.e != null || Object.keys(g.al || {}).length)) m[k] = {date:r.date, team:r.team, g}; })); return m;
 }
 function finalFigures(){
-  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, al2 = 0, alOut = 0, maxo = 0, maxok = ""; const notPeg = [];
+  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, gd = 0, al2 = 0, alOut = 0, maxo = 0, maxok = ""; const notPeg = [];
   for (let k = 1; k <= 174; k++) { if (st[k].c) peg++; else notPeg.push("T" + k);
     const x = G[k]; if (!x || x.g.e == null) continue; ver++; const q = QC(x.g, BY[k]);
-    if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; } if (Math.abs(q.dglC) > GNSS.TOL.gl) gl++;
+    if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; } if (Math.abs(q.dglC) > GNSS.TOL.gl) gl++; if (q.ddtm != null && Math.abs(q.ddtm) > GNSS.TOL.gl) gd++;
     if (q.alN === 2) al2++; if (q.alOff != null) { if (q.alOff > GNSS.TOL.al) alOut++; if (q.alOff > maxo) { maxo = q.alOff; maxok = "T" + k; } } }
   return [["Towers pegged", peg + " / 174"], ["Positions verified by GNSS file", ver + " / 174"], ["Outside horizontal tolerance (0.05 m)", String(outT)], ["Maximum horizontal deviation dXY", maxd.toFixed(3) + " m" + (maxdk ? " (" + maxdk + ")" : "")],
-    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Towers with both alignment pegs", al2 + " / " + ver], ["Alignment pegs off line by more than 0.05 m", String(alOut)], ["Largest alignment offset", maxo.toFixed(3) + " m" + (maxok ? " (" + maxok + ")" : "")],
+    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Centre GL differing from the DTM by more than 0.30 m (leg levels unconfirmed)", String(gd)], ["Towers with both alignment pegs", al2 + " / " + ver], ["Alignment pegs off line by more than 0.05 m", String(alOut)], ["Largest alignment offset", maxo.toFixed(3) + " m" + (maxok ? " (" + maxok + ")" : "")],
     ["Towers not pegged", notPeg.length ? notPeg.length + " (" + notPeg.slice(0, 20).join(", ") + (notPeg.length > 20 ? ", …" : "") + ")" : "0"]];
 }
 $("saveLd").addEventListener("click", async () => { const ld = {};
