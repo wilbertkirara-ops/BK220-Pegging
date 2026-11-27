@@ -65,7 +65,11 @@
     change_user: ["Change user", "Changer d'utilisateur", "Hindura ukoresha"],
     this_phone: ["This phone", "Ce téléphone", "Iyi telefone"],
     sync_now: ["Sync now", "Synchroniser", "Ohereza ubu"],
-    test_save: ["Test & save", "Tester et enregistrer", "Gerageza ubike"]
+    test_save: ["Test & save", "Tester et enregistrer", "Gerageza ubike"],
+    day: ["Day", "Jour", "Umunsi"],
+    buffer_day: ["Buffer day", "Jour de réserve", "Umunsi w'inyongera"],
+    towers_word: ["towers", "pylônes", "inkingi"],
+    cnt_tpl: ["{c} of {n} centres pegged · {l} with both alignment pegs", "{c} centres piquetés sur {n} · {l} avec les deux piquets d'alignement", "Hagati hashinzwe: {c} kuri {n} · {l} zifite imambo yombi y'umurongo"]
   };
   const ISS = {
     "Landowner refusal": ["Refus du propriétaire", "Nyir'isambu yanze"], "No access / track": ["Pas d'accès / piste", "Nta nzira"],
