@@ -45,6 +45,7 @@ function doPost(e) {
       case 'config':    return out_({ ok: true, start: start_() });
       case 'setStart':  if (!admin) return denied_(); PropertiesService.getScriptProperties().setProperty('START', String(d.start)); return out_({ ok: true, start: start_() });
       case 'photo':     return out_(savePhoto_(d));
+      case 'getPhoto':  return out_(getPhoto_(d.fileId));
       case 'saveDraft': return out_(saveDraft_(d.draft));
       case 'getDraft':  return out_({ ok: true, draft: getJson_('Drafts', d.id) });
       case 'list':      if (!admin) return denied_(); return out_({ ok: true, drafts: allJson_('Drafts'), reports: allJson_('Reports'), start: start_() });
@@ -199,4 +200,11 @@ function purge_(id) {
   ['Drafts', 'Reports'].forEach(n => { const sh = sh_(n, HEAD[n]); const r = rowOf_(sh, id); if (r) sh.deleteRow(r); });
   rebuild_();
   return { ok: true, deleted: id };
+}
+
+function getPhoto_(id) {
+  if (!/^[\w-]{10,}$/.test(String(id))) return { ok: false, error: 'bad id' };
+  const f = DriveApp.getFileById(id);
+  if (!f.getParents().hasNext() || f.getParents().next().getParents().next().getName() !== PHOTO_FOLDER) return { ok: false, error: 'not a pegging photo' };
+  return { ok: true, data: Utilities.base64Encode(f.getBlob().getBytes()) };
 }

@@ -111,7 +111,10 @@ table.list td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top
 .chart svg{width:100%;height:auto;display:block}
 .photos{display:flex;gap:8px;flex-wrap:wrap}
 .photos figure{margin:0;position:relative}
-.photos img{width:92px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--chip)}
+.photos figure{width:104px}.photos .cap{font-size:12px;padding:4px 6px;margin-top:4px}
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,20,35,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay .panel{max-width:360px;text-align:center}
+.photos img{width:104px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--chip)}
 .photos .x{position:absolute;top:2px;right:2px}
 .photos .pend{position:absolute;bottom:3px;left:3px;font-size:10px;background:var(--peg);color:#fff;border-radius:3px;padding:0 4px}
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
@@ -195,7 +198,8 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
     </div>
     <div class="bar">
       <div class="status" id="saveStatus"></div>
-      <button class="btn" id="shareWa" type="button">Share on WhatsApp</button>
+      <button class="btn sm" id="shareWa" type="button">Text summary</button>
+      <button class="btn" id="pdfBtn" type="button">PDF report</button>
       <button class="btn pri" id="saveDraft" type="button">Save draft</button>
       <button class="btn" id="delRep" type="button" hidden>Delete report</button>
       <button class="btn ok" id="submit" type="button" hidden>Submit report</button>
@@ -250,9 +254,13 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
   <footer>Surveyed &amp; Designed by: Wilbert KIRARA &amp; Sami Boukhris · Employer EDCL · Consultant IBC &amp; CABIRA · Contractor JV SOCOL &amp; SINOHYDRO</footer>
 </main>
 
+<div class="overlay" id="busy" hidden><div class="panel"><b id="busyTxt">Preparing the PDF…</b><p class="muted" style="margin:6px 0 0;font-size:13px">Photos are being added. Keep the app open.</p></div></div>
+<script src="./lib/jspdf.umd.min.js"></script>
+<script src="./lib/jspdf.plugin.autotable.min.js"></script>
+<script src="./report.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const SYNC_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbwgDIwVBMwfHNhudejQFGdKlHq-JCiyRfu8ogg3UyQZipbqFXRLzuvDPUFvVEpXQRZ0/exec";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = [[1,"AP02","D+0",70,424986.896,4770170.278,1495.24,0],[2,"AP03","C+3",344,425241.906,4770068.933,1530.87,1],[3,"AP04","B+0",742,425639.691,4770063.646,1622.87,1],[4,"","A+0",836,425731.463,4770044.389,1619.02,0],[5,"","A+0",1518,426398.792,4769904.359,1605.81,1],[6,"","A+12",1617,426496.248,4769883.909,1595.01,1],[7,"AP05","B+0",2307,427171.765,4769742.161,1666.52,1],[8,"","A+0",2486,427349.583,4769722.589,1658.43,1],[9,"","A+0",3022,427882.045,4769663.982,1640.76,0],[10,"","A+0",3251,428109.833,4769638.91,1638.83,1],[11,"","A+0",3374,428232.419,4769625.417,1644.58,0],[12,"","A+3",3512,428369.316,4769610.349,1625.97,1],[13,"","A+6",3867,428722.125,4769571.516,1595.68,1],[14,"AP06","C+0",4160,429013.005,4769539.499,1607.82,1],[15,"","A+12",4514,429323.85,4769369.849,1633.93,1],[16,"","A+0",4736,429518.688,4769263.512,1664.72,1],[17,"AP07","B+0",5210,429934.971,4769036.317,1664.15,0],[18,"","A+12",5480,430190.371,4768948.839,1657.19,1],[19,"","B+0",5877,430566.274,4768820.086,1722.32,0],[20,"","A+3",6319,430983.793,4768677.079,1610.53,1],[21,"AP08","B+3",6712,431355.41,4768549.794,1558.43,1],[22,"","A+3",7292,431918.111,4768408.758,1542.36,1],[23,"","A+6",7539,432158.177,4768348.587,1534.46,0],[24,"","A+0",7901,432509.421,4768260.551,1560.42,1],[25,"","A+9",8213,432811.493,4768184.839,1591.28,1],[26,"","A+3",8445,433036.636,4768128.409,1646.77,1],[27,"","A+0",8820,433400.226,4768037.278,1701.99,1],[28,"","A+0",8927,433504.102,4768011.243,1702.0,1],[29,"","A+0",9329,433894.624,4767913.362,1693.96,0],[30,"","A+12",9799,434350.345,4767799.139,1684.11,1],[31,"AP09","B+0",9936,434483.046,4767765.879,1700.13,0],[32,"","A+6",10529,435067.554,4767667.414,1768.82,1],[33,"","A+0",10604,435141.458,4767654.965,1791.0,1],[34,"","B+0",11062,435593.682,4767578.784,1802.24,1],[35,"","A+0",11651,436174.475,4767480.945,1891.88,1],[36,"","A+0",11732,436254.396,4767467.482,1908.16,0],[37,"","B+0",12378,436891.343,4767360.184,2016.22,0],[38,"","A+6",12483,436994.598,4767342.79,1982.72,1],[39,"","B+12",12979,437483.404,4767260.447,1844.01,1],[40,"","B+9",13572,438068.235,4767161.928,1940.73,1],[41,"","A+0",13656,438151.466,4767147.907,1970.3,1],[42,"AP10","B+0",14192,438680.12,4767058.851,2045.01,0],[43,"","B+6",14515,439002.95,4767060.258,1987.86,0],[44,"","B+0",15108,439595.89,4767062.842,2052.58,1],[45,"","B+12",15434,439921.82,4767064.263,1996.43,1],[46,"AP11","C+0",16009,440496.623,4767066.768,2063.36,0],[47,"","A+3",16093,440573.795,4767032.949,2038.47,1],[48,"","B+6",16469,440918.067,4766882.078,1958.21,0],[49,"","A+0",16935,441344.659,4766695.133,1946.01,1],[50,"","A+0",17029,441431.115,4766657.245,1947.07,1],[51,"","A+0",17419,441787.951,4766500.869,1978.01,1],[52,"AP12","B+0",17651,442000.897,4766407.549,2002.6,0],[53,"","A+0",17855,442163.348,4766283.439,1968.7,1],[54,"","A+3",18137,442387.284,4766112.356,1930.69,1],[55,"","A+3",18521,442692.461,4765879.206,1893.47,0],[56,"","A+6",18980,443056.84,4765600.826,1852.14,1],[57,"","A+3",19307,443317.159,4765401.947,1841.29,1],[58,"","A+0",19564,443521.35,4765245.948,1853.89,0],[59,"","B+0",19816,443721.017,4765093.406,1850.86,1],[60,"","A+3",20003,443869.551,4764979.928,1830.64,1],[61,"","A+12",20572,444322.303,4764634.033,1762.63,1],[62,"","A+0",20833,444529.666,4764475.611,1780.42,1],[63,"","A+0",21157,444787.24,4764278.829,1760.0,0],[64,"","B+6",21587,445128.246,4764018.306,1732.13,1],[65,"","A+0",21987,445446.306,4763775.313,1799.06,1],[66,"AP13","C+3",22173,445593.973,4763662.498,1839.57,0],[67,"","A+3",22588,445982.693,4763516.247,1803.71,0],[68,"","A+12",22941,446312.86,4763392.025,1745.69,1],[69,"","A+9",23344,446690.2,4763250.055,1697.26,1],[70,"","B+12",23740,447061.221,4763110.463,1642.08,1],[71,"","A+6",24283,447569.111,4762919.375,1702.79,1],[72,"AP14","D+3",24412,447690.299,4762873.779,1719.38,1],[73,"","A+0",24977,448026.929,4762420.98,1670.64,1],[74,"","A+0",25185,448151.323,4762253.658,1666.43,0],[75,"AP15","B+0",25464,448317.556,4762030.059,1666.99,1],[76,"","A+0",25785,448544.768,4761802.335,1677.61,1],[77,"","A+0",26216,448848.54,4761497.88,1694.66,0],[78,"","A+9",26332,448930.829,4761415.406,1676.57,1],[79,"","A+0",26833,449284.935,4761060.502,1683.14,1],[80,"","A+12",26999,449401.804,4760943.371,1656.64,1],[81,"","B+0",27484,449744.579,4760599.823,1674.91,0],[82,"","A+3",27807,449972.546,4760371.344,1666.26,0],[83,"","A+6",28157,450219.882,4760123.451,1652.03,0],[84,"","A+12",28521,450477.089,4759865.665,1651.53,1],[85,"","A+6",28912,450753.226,4759588.906,1681.52,0],[86,"","A+12",29116,450897.116,4759444.692,1680.26,0],[87,"","B+3",29643,451269.063,4759071.908,1728.72,0],[88,"","A+6",30091,451586.031,4758754.227,1719.59,1],[89,"","A+0",30201,451663.375,4758676.708,1730.57,1],[90,"AP16","C+12",30387,451794.727,4758545.061,1722.08,0],[91,"","A+12",30458,451858.783,4758514.306,1713.07,0],[92,"","A+12",30691,452068.595,4758413.568,1678.8,1],[93,"","A+6",31187,452515.672,4758198.913,1648.03,1],[94,"","A+0",31516,452812.63,4758056.334,1625.06,1],[95,"","A+3",31704,452981.843,4757975.089,1617.63,1],[96,"AP17","B+0",31981,453232.212,4757854.879,1619.24,0],[97,"","B+0",32521,453647.734,4757510.838,1588.95,0],[98,"","B+0",33133,454119.232,4757120.45,1571.45,0],[99,"","A+0",33305,454251.965,4757010.551,1576.98,0],[100,"","A+0",33821,454649.007,4756681.81,1598.6,1],[101,"","A+0",33986,454776.424,4756576.312,1610.94,0],[102,"AP18","D+3",34495,455168.415,4756251.754,1637.08,0],[103,"","A+0",34782,455452.387,4756209.93,1645.31,0],[104,"","A+12",35242,455907.263,4756142.935,1622.61,1],[105,"","A+6",35370,456034.306,4756124.224,1629.42,0],[106,"","A+0",35818,456476.938,4756059.033,1630.8,0],[107,"","A+0",36202,456857.496,4756002.983,1669.42,0],[108,"","A+12",36508,457159.464,4755958.509,1627.17,1],[109,"","A+6",36874,457521.889,4755905.131,1634.74,1],[110,"","A+3",37233,457877.242,4755852.794,1664.72,1],[111,"","B+0",37496,458137.457,4755814.469,1691.82,0],[112,"","A+12",37725,458363.729,4755781.143,1667.4,0],[113,"","B+0",38288,458920.933,4755699.077,1709.38,0],[114,"","A+0",38546,459176.228,4755661.477,1770.25,0],[115,"","A+0",38720,459347.927,4755636.189,1795.2,0],[116,"","A+0",38893,459519.341,4755610.943,1768.16,1],[117,"","B+9",39387,460008.345,4755538.921,1676.86,0],[118,"AP19","C+6",39657,460275.223,4755499.615,1679.96,0],[119,"","A+0",39936,460503.737,4755339.609,1686.22,0],[120,"","A+3",40177,460700.839,4755201.597,1685.51,1],[121,"","A+0",40702,461131.3,4754900.187,1687.2,0],[122,"","A+0",40954,461337.901,4754755.524,1698.42,0],[123,"","A+0",41501,461785.477,4754442.13,1774.75,1],[124,"","A+3",41792,462024.167,4754274.998,1816.34,1],[125,"","A+9",42008,462201.198,4754151.041,1805.52,1],[126,"AP20","D+12",42229,462382.136,4754024.347,1776.99,1],[127,"","A+0",42804,462956.09,4753984.685,1809.63,0],[128,"","A+3",42951,463102.321,4753974.58,1773.16,1],[129,"","A+3",43280,463430.07,4753951.932,1712.76,0],[130,"","A+3",43573,463722.454,4753931.728,1686.31,0],[131,"","A+0",43969,464117.899,4753904.401,1692.11,0],[132,"","A+9",44132,464280.512,4753893.164,1660.29,1],[133,"","A+0",44746,464893.051,4753850.836,1647.94,0],[134,"","A+6",44893,465040.052,4753840.678,1633.36,0],[135,"","A+6",45351,465496.311,4753809.149,1644.05,0],[136,"","B+12",45785,465929.457,4753779.218,1678.43,0],[137,"","A+0",46011,466154.627,4753763.658,1736.02,0],[138,"","A+3",46269,466412.116,4753745.865,1703.03,0],[139,"","A+6",46645,466787.733,4753719.909,1646.77,0],[140,"","A+9",46911,467052.848,4753701.589,1614.06,1],[141,"","A+0",47344,467484.711,4753671.746,1621.84,1],[142,"","A+6",47695,467835.53,4753647.503,1652.77,0],[143,"","A+0",48031,468170.292,4753624.37,1726.96,0],[144,"","A+6",48154,468292.719,4753615.91,1717.32,1],[145,"","B+9",48538,468675.617,4753589.451,1667.18,0],[146,"AP21","D+12",49048,469185.18,4753554.239,1708.18,1],[147,"AP22","D+12",49165,469266.488,4753470.442,1709.2,1],[148,"","A+12",49643,469726.78,4753343.664,1643.43,0],[149,"","A+6",50052,470121.774,4753234.872,1650.44,1],[150,"","A+0",50212,470276.213,4753192.335,1669.57,1],[151,"","A+3",50371,470428.883,4753150.285,1672.27,0],[152,"","A+6",50842,470883.607,4753025.041,1661.06,0],[153,"","A+0",51174,471203.572,4752936.913,1687.22,0],[154,"","B+0",51366,471388.233,4752886.053,1711.99,0],[155,"","A+3",51715,471725.28,4752793.22,1688.68,0],[156,"","A+3",52085,472081.538,4752695.096,1679.39,0],[157,"","A+6",52418,472402.16,4752606.788,1671.04,0],[158,"","A+3",52757,472729.004,4752516.766,1681.23,0],[159,"","A+9",53253,473207.622,4752384.941,1673.44,0],[160,"","A+0",53443,473390.348,4752334.613,1689.15,0],[161,"","A+6",53896,473827.075,4752214.326,1690.45,0],[162,"","B+3",54216,474135.933,4752129.257,1704.49,0],[163,"","A+0",54498,474407.488,4752054.463,1733.0,0],[164,"","A+3",54716,474618.166,4751996.437,1719.35,0],[165,"","A+6",54994,474886.213,4751922.609,1688.82,0],[166,"","A+0",55438,475314.148,4751804.743,1695.95,0],[167,"","A+0",55783,475647.221,4751713.005,1690.46,0],[168,"","A+3",56179,476028.744,4751607.923,1680.83,0],[169,"AP23","D+0",56413,476254.446,4751545.758,1685.24,1],[170,"","A+0",56603,476437.585,4751594.848,1689.95,0],[171,"AP24","C+0",56796,476623.826,4751644.769,1682.98,0],[172,"","A+0",57095,476923.195,4751635.49,1700.47,0],[173,"AP25","D+0",57269,477097.356,4751630.092,1696.1,0],[174,"AP26","D+0",57416,477150.3,4751766.972,1678.06,0]];
@@ -431,6 +439,7 @@ function renderForm(){
   });
   if (!(form.issues || []).length) il.append(el("p", {class:"empty", style:"padding:0 0 8px", text:"No issues recorded."}));
   renderPhotos();
+  $("pdfBtn").textContent = isSup() ? "Day PDF (both teams)" : "PDF report";
   $("submit").hidden = !isSup(); $("delRep").hidden = !isSup() || !(SRV.reports[form.id] || SRV.drafts[form.id]); $("delRep").textContent = "Delete report"; delArm = false; $("saveDraft").textContent = isSup() ? "Save draft" : "Save & send to Wilbert";
   $("saveDraft").className = "btn" + (isSup() ? "" : " pri");
   $("submit").textContent = SRV.reports[form.id] ? "Update submitted report" : "Submit report";
@@ -506,8 +515,10 @@ async function renderPhotos(){
     const img = el("img", {alt:"Site photo " + (i+1)});
     if (p.fileId) img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(p.fileId) + "&sz=w300";
     IDB.get(p.k).then(b => { if (b) { urlCache[p.k] = urlCache[p.k] || URL.createObjectURL(b); img.src = urlCache[p.k]; } }).catch(() => {});
+    const cap = el("input", {class:"cap", id:"pcap" + i, placeholder:"Tower / what", "aria-label":"Photo caption"}); cap.value = p.cap || "";
+    cap.addEventListener("input", () => { p.cap = cap.value; touch(); });
     pl.append(el("figure", null, img, !p.url ? el("span", {class:"pend", text:"to send"}) : null,
-      el("button", {class:"btn sm x", type:"button", "aria-label":"Remove photo", text:"×", onclick:() => { form.photos.splice(i,1); touch(); renderPhotos(); }})));
+      el("button", {class:"btn sm x", type:"button", "aria-label":"Remove photo", text:"×", onclick:() => { form.photos.splice(i,1); touch(); renderPhotos(); }}), cap));
   }
 }
 $("photoIn").addEventListener("change", async e => {
@@ -520,6 +531,70 @@ function shrink(file){ return new Promise(res => { const img = new Image(), url 
   img.onload = () => { const m = 1600, s = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => res(b || file), "image/jpeg", 0.8); };
   img.onerror = () => { URL.revokeObjectURL(url); res(file); }; img.src = url; }); }
+
+
+// ---------- PDF report ----------
+function busy(on, t){ $("busy").hidden = !on; if (t) $("busyTxt").textContent = t; }
+const imgCache = {};
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+async function logoData(path){
+  if (imgCache[path]) return imgCache[path];
+  try { const i = await loadImg(path); const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(i, 0, 0);
+    return imgCache[path] = {data:c.toDataURL("image/jpeg", 0.92), w:c.width, h:c.height}; } catch(e) { return null; }
+}
+async function photoData(p){
+  let blob = null;
+  try { blob = await IDB.get(p.k); } catch(e) {}
+  if (!blob && p.fileId && navigator.onLine) { try { const j = await api({action:"getPhoto", fileId:p.fileId}, 60000); const bin = atob(j.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u], {type:"image/jpeg"}); } catch(e) {} }
+  if (!blob) return null;
+  const url = URL.createObjectURL(blob);
+  try { const i = await loadImg(url); const m = 1200, s = Math.min(1, m / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(i.naturalWidth*s); c.height = Math.round(i.naturalHeight*s); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height);
+    return {dataUrl:c.toDataURL("image/jpeg", 0.78), w:c.width, h:c.height}; } catch(e) { return null; } finally { URL.revokeObjectURL(url); }
+}
+async function buildPdf(date, list){
+  // list: [{team, data, status, submittedAt}]
+  busy(true, "Preparing the PDF…");
+  try {
+    const logos = {edcl: await logoData("./img/logo-edcl.jpg"), ibc: await logoData("./img/logo-ibc.jpg"), cabira: await logoData("./img/logo-cabira.jpg")};
+    const st = towerStatus(); list.forEach(r => Object.entries(r.data.towers || {}).forEach(([k, v]) => { if (!st[k]) return; if (v.c) st[k].c = true; if (v.l) st[k].l = true; }));
+    const photos = []; let miss = 0, n = 0;
+    for (const r of list) for (const p of (r.data.photos || [])) { n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(p); if (d) photos.push(Object.assign(d, {caption:(p.cap || "") + (list.length > 1 ? " (Team " + r.team + ")" : "")})); else miss++; }
+    const out = window.BKReport.build({reports:list, date, day:dayOf(date), night:NIGHT(dayOf(date)), BY, progress:st, logos, photos});
+    return Object.assign(out, {miss});
+  } finally { busy(false); }
+}
+async function sharePdf(out){
+  const file = new File([out.blob], out.name, {type:"application/pdf"});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:out.ref, text:"BK220 daily pegging report " + out.ref}); return "shared"; }
+    catch(e) { if (e.name === "AbortError") return "cancelled"; }
+  }
+  const a = el("a", {href:URL.createObjectURL(out.blob), download:out.name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return "downloaded";
+}
+function teamEntry(dt, tm){
+  const id = docId(dt, tm), rep = SRV.reports[id], nd = newest(DRAFTS[id], SRV.drafts[id]);
+  const sub = !!rep && (!nd || (nd.updatedAt || "") <= (rep.updatedAt || ""));
+  const d = sub ? rep : (nd || rep);
+  if (!d) return null;
+  return {team:tm, data:d, status: sub ? "submitted" : "draft", submittedAt: sub ? rep.submittedAt : null};
+}
+async function dayPdf(dt){
+  const list = [1,2].map(tm => teamEntry(dt, tm)).filter(Boolean);
+  if (!list.length) { status("No report for this day yet.", "err"); return; }
+  try { const out = await buildPdf(dt, list); const how = await sharePdf(out);
+    status((how === "shared" ? "PDF shared." : how === "downloaded" ? "PDF saved in Downloads: " + out.name : "Sharing cancelled.") + (out.miss ? " " + out.miss + " photo(s) could not be loaded (no network?)." : ""), "ok"); }
+  catch(e) { status("PDF not created: " + e.message, "err"); }
+}
+$("pdfBtn").addEventListener("click", async () => {
+  if (dirty) saveLocal(true);
+  if (isSup()) { await dayPdf(cur.date); return; }
+  const d = clone(DRAFTS[form.id] || form);
+  try { const out = await buildPdf(cur.date, [{team:cur.team, data:d, status:"draft"}]); const how = await sharePdf(out);
+    status((how === "shared" ? "PDF shared." : how === "downloaded" ? "PDF saved in Downloads: " + out.name : "Sharing cancelled.") + (out.miss ? " " + out.miss + " photo(s) missing." : ""), "ok"); }
+  catch(e) { status("PDF not created: " + e.message, "err"); }
+});
 
 // ---------- inbox (supervisor) ----------
 $("refresh").addEventListener("click", sync);
@@ -534,7 +609,8 @@ function renderInbox(){
       const ks = Object.keys(r.towers || {}); const c = ks.filter(k => r.towers[k].c).length, l = ks.filter(k => r.towers[k].l).length;
       return el("td", null, el("span", {class:"pill " + s[0], text:s[1]}), " ", el("button", {class:"link", type:"button", text:"Open", onclick:() => openReport(dt, tm)}),
         el("div", {style:"font-size:12px", class:"mono", text:"Centres " + c + "/" + ks.length + " · Legs " + l + "/" + ks.length + ((r.issues||[]).length ? " · " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")})); };
-    hb.append(el("tr", null, el("td", {text: d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "–"}), el("td", {text:fmtD(dt)}), cell(1), cell(2)));
+    const has = [1,2].some(tm => newest(SRV.reports[docId(dt,tm)], SRV.drafts[docId(dt,tm)], DRAFTS[docId(dt,tm)]));
+    hb.append(el("tr", null, el("td", {text: d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "–"}), el("td", null, fmtD(dt), has ? el("div", null, el("button", {class:"btn sm", type:"button", style:"margin-top:6px", text:"Day PDF", onclick:() => dayPdf(dt)})) : null), cell(1), cell(2)));
   });
   const ib = $("issBody"); ib.replaceChildren(); let any = false;
   Object.values(SRV.reports).sort((a,b) => a.date < b.date ? 1 : -1).forEach(r => (r.issues || []).forEach(i => { any = true;

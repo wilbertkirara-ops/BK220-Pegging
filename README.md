@@ -9,6 +9,11 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - **Team 1 (Robert) / Team 2 (Ramadhan)**: fill the day on the phone (centre pegged, leg profiles A–D, notes, issues, photos) and tap *Save & send to Wilbert*. Entries stay on the phone until there is network.
 - **Supervisor (Wilbert)**: opens *To review*, checks each draft, corrects if needed and taps *Submit report*. Only the supervisor key can write the official reports.
 
+## Daily report PDF (A4)
+- *PDF report* (team) or *Day PDF (both teams)* (supervisor) builds a complete A4 report on the phone, offline: EDCL / IBC / CABIRA logos, general information, summary, line progress strip (174 towers), towers table with TM 2005 coordinates, issues, remarks, photos with captions, sign-off.
+- The phone share sheet opens: choose WhatsApp. Without sharing support the PDF is saved in Downloads.
+- Not-submitted reports carry a DRAFT watermark; submitted ones show the submission date.
+
 ## Google Sheet tabs (written by the server)
 - `Drafts`: one row per day and team, as sent by the phones.
 - `Reports`: official daily reports (supervisor only).
