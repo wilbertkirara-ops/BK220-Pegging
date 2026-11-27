@@ -71,7 +71,8 @@
       ["GNSS check on control point", ...reps.map(r => r.data.gnss || "–")],
       ["Vehicle (km)", ...reps.map(r => r.data.km || "–")],
       ["EDCL / Engineer witness", ...reps.map(r => clean(r.data.witness) || "None")],
-      ["Night stop", ...reps.map(() => o.night || "–")]
+      ["Night stop", ...reps.map(() => o.night || "–")],
+      ["Checked and submitted by", ...reps.map(r => "Wilbert KIRARA, survey supervisor" + (r.status === "submitted" ? " – " + dmy(r.submittedAt) : " – not yet submitted"))]
     ];
     doc.autoTable({
       startY: y, margin: { left: M, right: M }, theme: "grid",
@@ -158,32 +159,19 @@
 
     // ---------- 6. photos ----------
     if (o.photos.length) {
-      section(6, "Site photos");
-      const pw = (CW - 6) / 2, ph = pw * 0.75;
+      section(6, "Tower photos");
+      const pw = (CW - 8) / 3, ph = pw * 0.75;
       o.photos.forEach((p, i) => {
-        const col = i % 2; if (col === 0 && y + ph + 8 > H - 18) { doc.addPage(); y = 16; }
-        const x = M + col * (pw + 6); const r = p.w / p.h; let w = pw, h = w / r; if (h > ph) { h = ph; w = h * r; }
+        const col = i % 3; if (col === 0 && y + ph + 8 > H - 18) { doc.addPage(); y = 16; }
+        const x = M + col * (pw + 4); const r = p.w / p.h; let w = pw, h = w / r; if (h > ph) { h = ph; w = h * r; }
         doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.setFillColor(...PALE); doc.rect(x, y, pw, ph, "FD");
         doc.addImage(p.dataUrl, "JPEG", x + (pw - w) / 2, y + (ph - h) / 2, w, h);
         doc.setFont("helvetica", "normal"); doc.setFontSize(7.4); doc.setTextColor(...GREY);
-        doc.text("Photo " + (i + 1) + " – " + clean(p.caption), x, y + ph + 3.6, { maxWidth: pw });
-        if (col === 1 || i === o.photos.length - 1) y += ph + 8;
+        doc.text(clean(p.caption), x, y + ph + 3.6, { maxWidth: pw });
+        if (col === 2 || i === o.photos.length - 1) y += ph + 8;
       });
-      y += 2;
+      y += 4;
     }
-
-    // ---------- sign-off ----------
-    if (y + 34 > H - 16) { doc.addPage(); y = 16; }
-    section(o.photos.length ? 7 : 6, "Sign-off");
-    const bw = (CW - 6) / 2;
-    const box = (x, head, name, role, extra) => { doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.rect(x, y, bw, 26);
-      doc.setFillColor(...PALE); doc.rect(x, y, bw, 6, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(7.6); doc.setTextColor(...NAVY); doc.text(head, x + 2, y + 4.2);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(22, 33, 47); doc.text(name, x + 2, y + 11.5);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...GREY); doc.text(role, x + 2, y + 15.5);
-      doc.text(extra, x + 2, y + 19.5); doc.text("Signature: ............................................", x + 2, y + 24); };
-    box(M, "PREPARED BY (FIELD)", reps.map(r => TEAMS[r.team].lead).join(" & "), "Survey team leader" + (reps.length > 1 ? "s" : ""), "Date: " + new Date(o.date + "T12:00:00").toLocaleDateString("en-GB"));
-    box(M + bw + 6, "CHECKED AND SUBMITTED BY", "Wilbert KIRARA", "Survey supervisor", allSub ? "Submitted: " + dmy(reps.map(r => r.submittedAt).sort().pop()) : "Not yet submitted");
-    y += 30;
 
     // ---------- footer + draft watermark on every page ----------
     const n = doc.getNumberOfPages();
@@ -342,13 +330,13 @@
 
     // sign-off
     if (y + 34 > H - 16) { doc.addPage(); y = 16; }
-    section(sec, "Sign-off");
+    section(sec, "Submission and review");
     const bw = (CW - 6) / 2;
-    const box = (x, head, name, role, extra) => { doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.rect(x, y, bw, 26); doc.setFillColor(...PALE); doc.rect(x, y, bw, 6, "F");
+    const box = (x, head, name, role, extra, sig) => { doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.rect(x, y, bw, 26); doc.setFillColor(...PALE); doc.rect(x, y, bw, 6, "F");
       doc.setFont("helvetica", "bold"); doc.setFontSize(7.6); doc.setTextColor(...NAVY); doc.text(head, x + 2, y + 4.2); doc.setFontSize(9); doc.setTextColor(22, 33, 47); doc.text(name, x + 2, y + 11.5);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...GREY); doc.text(role, x + 2, y + 15.5); doc.text(extra, x + 2, y + 19.5); doc.text("Signature: ............................................", x + 2, y + 24); };
-    box(M, "PREPARED AND SUBMITTED BY", "Wilbert KIRARA", "Survey supervisor", "Date: " + dd(o.asOf));
-    box(M + bw + 6, "REVIEWED BY (CONSULTANT / ENGINEER)", "..........................................", "IBC & CABIRA", "Date: ....................");
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...GREY); doc.text(role, x + 2, y + 15.5); doc.text(extra, x + 2, y + 19.5); if (sig) doc.text("Signature: ............................................", x + 2, y + 24); };
+    box(M, "PREPARED AND SUBMITTED BY", "Wilbert KIRARA", "Survey supervisor", "Issued electronically: " + dd(o.asOf));
+    box(M + bw + 6, "REVIEWED BY (CONSULTANT / ENGINEER)", "..........................................", "IBC & CABIRA", "Date: ....................", true);
     // footer
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, H - 11, W - M, H - 11);

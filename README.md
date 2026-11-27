@@ -10,13 +10,14 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - **Supervisor (Wilbert)**: opens *To review*, checks each draft, corrects if needed and taps *Submit report*. Only the supervisor key can write the official reports.
 
 ## Daily report PDF (A4)
-- *PDF report* (team) or *Day PDF (both teams)* (supervisor) builds a complete A4 report on the phone, offline: EDCL / IBC / CABIRA logos, general information, summary, line progress strip (174 towers), towers table with TM 2005 coordinates, issues, remarks, photos with captions, sign-off.
+- *PDF report* (team) or *Day PDF (both teams)* (supervisor) builds a complete A4 report on the phone, offline: EDCL / IBC / CABIRA logos, general information (incl. electronic submission by the supervisor, no signature), summary, line progress strip (174 towers), towers table with TM 2005 coordinates, issues, remarks, one photo per tower (3 per row, captioned with tower and AP).
+- Photos: each tower row has its own camera button (one photo per tower, replaceable). *Other photos* stays for access tracks and general views.
 - The phone share sheet opens: choose WhatsApp. Without sharing support the PDF is saved in Downloads.
 - Not-submitted reports carry a DRAFT watermark; submitted ones show the submission date.
 
 ## Weekly report PDF (supervisor)
 - *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–13 + 2 buffer days). Built only from submitted daily reports.
-- Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 2 photos per day, sign-off (supervisor / consultant review).
+- Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, submission box (supervisor, electronic) and consultant review box.
 
 ## Google Sheet tabs (written by the server)
 - `Drafts`: one row per day and team, as sent by the phones.
