@@ -171,9 +171,9 @@
     reps.forEach(r => Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b).forEach(k => { const t = o.BY[k], v = r.data.towers[k], gq = r.data.gpts && r.data.gpts[k];
       const tm = v.tc ? new Date(v.tc).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
       if (!gq || !window.GNSS) { qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, "", "", "", "", "", "", "", tm, v.c ? "No GNSS file" : "Not pegged"]); return; }
-      anyG = true; const q = window.GNSS.qc(gq, t, o.legDist && o.legDist[t.type]);
-      qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, gq.e != null ? sp(gq.e) : "", gq.n != null ? sp(gq.n) : "", q.dxy != null ? q.dxy.toFixed(3) : "", gq.z != null ? gq.z.toFixed(2) : "",
-        q.dgl != null ? (q.dgl >= 0 ? "+" : "") + q.dgl.toFixed(2) : "", q.pts + "/40", q.spread != null ? q.spread.toFixed(2) + " (" + q.lowest + " low)" : "", tm, q.flags.length ? q.flags.join("; ") : "OK"]); }));
+      anyG = true; const q = window.GNSS.qc(gq, t, o.legDist && o.legDist[t.type], o.legDist && +o.legDist._dz || 0);
+      qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, gq.e != null ? sp(gq.e) : "", gq.n != null ? sp(gq.n) : "", q.dxy != null ? q.dxy.toFixed(3) : "", gq.z != null ? (gq.z - (o.legDist && +o.legDist._dz || 0)).toFixed(2) : "",
+        q.dglC != null ? (Math.abs(q.dglC) < 0.005 ? "0.00" : (q.dglC > 0 ? "+" : "") + q.dglC.toFixed(2)) : "", q.pts + "/40", q.spread != null ? q.spread.toFixed(2) + " (" + q.lowest + " low)" : "", tm, q.flags.length ? q.flags.join("; ") : "OK"]); }));
     doc.autoTable({
       startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid",
       styles: { font: "helvetica", fontSize: 6.8, cellPadding: 1.0, lineColor: LINE, lineWidth: 0.2, textColor: [22, 33, 47], valign: "middle" },
@@ -185,9 +185,11 @@
     });
     y = doc.lastAutoTable.finalY + 2;
     doc.setFont("helvetica", "italic"); doc.setFontSize(6.8); doc.setTextColor(...GREY);
-    doc.text(anyG ? "Tolerances: dXY max. 0.05 m from R01 design; pegged GL within 0.30 m of R01; 40 profile points per tower (4 legs × 10 m); leg-level difference above 3 m reported to the designer. Leg diff. read at the centre-to-leg distance of the tower type (10 m if not set)."
-      : "No GNSS file was imported for this day: positions are reported by the teams and are not yet verified against the design.", M, y + 2.5, { maxWidth: CW });
-    y += 9;
+    const qn = anyG ? "Tolerances: dXY max. 0.05 m from R01 design; pegged GL within 0.30 m of R01; 40 profile points per tower (4 legs × 10 m); leg-level difference above 3 m reported to the designer. Leg diff. read at the centre-to-leg distance of the tower type (10 m if not set). RTK quality checked on every point: fixed solution, HRMS max. 0.02 m, VRMS max. 0.03 m, base within 15 km."
+      + (o.legDist && +o.legDist._dz ? " Heights corrected by " + (+o.legDist._dz >= 0 ? "-" : "+") + Math.abs(+o.legDist._dz).toFixed(2) + " m (GNSS to R01 datum)." : "")
+      : "No GNSS file was imported for this day: positions are reported by the teams and are not yet verified against the design.";
+    doc.text(qn, M, y + 2.5, { maxWidth: CW });
+    y += 3 + doc.splitTextToSize(qn, CW).length * 2.9;
 
     // ---------- issues ----------
     sec2("Issues and actions required");
@@ -275,8 +277,8 @@
     // QC of the week (latest GNSS per tower among the week's reports)
     const wq = { ver: 0, xy: 0, gl: 0, legs: 0, prof: 0, list: [], avg: 0, n: 0 }; const GW = {};
     reps.filter(inWeek).forEach(r => Object.entries(r.gpts || {}).forEach(([k, gq]) => { if (gq && gq.e != null) GW[k] = gq; }));
-    Object.entries(GW).forEach(([k, gq]) => { const t = o.BY[k], q = window.GNSS ? window.GNSS.qc(gq, t, o.legDist && o.legDist[t.type]) : null; if (!q) return; wq.ver++;
-      if (q.dxy > window.GNSS.TOL.xy) wq.xy++; if (Math.abs(q.dgl) > window.GNSS.TOL.gl) wq.gl++; if (q.spread > window.GNSS.TOL.legs) wq.legs++; if (q.pts < 40) wq.prof++;
+    Object.entries(GW).forEach(([k, gq]) => { const t = o.BY[k], q = window.GNSS ? window.GNSS.qc(gq, t, o.legDist && o.legDist[t.type], o.legDist && +o.legDist._dz || 0) : null; if (!q) return; wq.ver++;
+      if (q.dxy > window.GNSS.TOL.xy) wq.xy++; if (Math.abs(q.dglC) > window.GNSS.TOL.gl) wq.gl++; if (q.spread > window.GNSS.TOL.legs) wq.legs++; if (q.pts < 40) wq.prof++;
       if (q.flags.length) wq.list.push(["T" + k, q.dxy.toFixed(3), (q.dgl >= 0 ? "+" : "") + q.dgl.toFixed(2), q.pts + "/40", q.spread != null ? q.spread.toFixed(2) : "", q.flags.join("; ")]); });
     let tsum = 0; reps.filter(inWeek).forEach(r => { const ts = Object.values(r.towers || {}).map(v => v.tc).filter(Boolean).map(x => new Date(x).getTime()).sort((a, b) => a - b);
       for (let i = 1; i < ts.length; i++) { const dm = (ts[i] - ts[i - 1]) / 60000; if (dm > 0 && dm < 180) { tsum += dm; wq.n++; } } });
