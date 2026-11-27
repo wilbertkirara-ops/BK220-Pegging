@@ -197,6 +197,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
       <div class="status" id="saveStatus"></div>
       <button class="btn" id="shareWa" type="button">Share on WhatsApp</button>
       <button class="btn pri" id="saveDraft" type="button">Save draft</button>
+      <button class="btn" id="delRep" type="button" hidden>Delete report</button>
       <button class="btn ok" id="submit" type="button" hidden>Submit report</button>
     </div>
   </section>
@@ -430,7 +431,7 @@ function renderForm(){
   });
   if (!(form.issues || []).length) il.append(el("p", {class:"empty", style:"padding:0 0 8px", text:"No issues recorded."}));
   renderPhotos();
-  $("submit").hidden = !isSup(); $("saveDraft").textContent = isSup() ? "Save draft" : "Save & send to Wilbert";
+  $("submit").hidden = !isSup(); $("delRep").hidden = !isSup() || !(SRV.reports[form.id] || SRV.drafts[form.id]); $("delRep").textContent = "Delete report"; delArm = false; $("saveDraft").textContent = isSup() ? "Save draft" : "Save & send to Wilbert";
   $("saveDraft").className = "btn" + (isSup() ? "" : " pri");
   $("submit").textContent = SRV.reports[form.id] ? "Update submitted report" : "Submit report";
   $("teamPick").hidden = !isSup();
@@ -473,6 +474,15 @@ $("submit").addEventListener("click", async () => {
     status("Report submitted. It is in the Google Sheet.", "ok"); sync();
   } catch (e) { status("Not submitted: " + e.message, "err"); }
   finally { $("submit").disabled = false; renderDayCard(); }
+});
+let delArm = false;
+$("delRep").addEventListener("click", async () => {
+  if (!isSup()) return;
+  if (!delArm) { delArm = true; $("delRep").textContent = "Tap again to delete"; status("This deletes the draft and the submitted report of " + form.id + " from the Sheet.", "err"); return; }
+  delArm = false; $("delRep").disabled = true; status("Deleting…", "");
+  try { await api({action:"purge", id:form.id}, 60000); delete SRV.reports[form.id]; delete SRV.drafts[form.id]; delete DRAFTS[form.id]; QUEUE = QUEUE.filter(x => x !== form.id);
+    LS.set("srv", SRV); LS.set("drafts", DRAFTS); LS.set("queue", QUEUE); status("Report deleted.", "ok"); loadForm(); sync(); }
+  catch (e) { status("Not deleted: " + e.message, "err"); } finally { $("delRep").disabled = false; }
 });
 $("shareWa").addEventListener("click", async () => {
   const f = form, d = dayOf(cur.date), ks = Object.keys(f.towers).map(Number).sort((a,b)=>a-b);

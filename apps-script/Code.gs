@@ -3,7 +3,7 @@
  * 220 kV DC Bwishyura–Kigoma TL · tower pegging & leg profiles
  * Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris
  * -----------------------------------------------------------------------
- * Stores, in the Google Sheet this script is bound to:
+ * Stores, in the Google Sheet "BK220 Pegging Reports" (created by setup()):
  *   Drafts   – one row per day and team, sent by the team phones (updated in place)
  *   Reports  – the official daily reports, written ONLY with the supervisor key
  *   Towers   – status of the 174 towers, rebuilt from Reports at every submission
@@ -11,8 +11,9 @@
  * and the site photos in Drive folder "BK220 Pegging Photos/<date>_T<team>/".
  *
  * SETUP (once):
- *   1. Create a Google Sheet "BK220 Pegging Reports".  Extensions > Apps Script.
- *   2. Paste this whole file, replace ADMIN_KEY below with your own secret, Save.
+ *   1. script.google.com > New project. Paste this whole file, replace ADMIN_KEY below with your own secret, Save.
+ *   2. Run the function setup() once and authorise: it creates the Google Sheet "BK220 Pegging Reports"
+ *      and the Drive folder for photos, and logs the Sheet URL.
  *   3. Deploy > New deployment > type Web app
  *        Execute as: Me      Who has access: Anyone
  *      Authorise, then copy the /exec URL into the app (Settings) or into SYNC_URL_DEFAULT in index.html.
@@ -40,7 +41,7 @@ function doPost(e) {
     if (d.token !== TOKEN) return out_({ ok: false, error: 'unauthorised' });
     const admin = ADMIN_KEY !== 'CHANGE_ME' && d.key === ADMIN_KEY;
     switch (d.action) {
-      case 'ping':      return out_({ ok: true, version: VERSION, admin: admin, start: start_() });
+      case 'ping':      return out_({ ok: true, version: VERSION, admin: admin, start: start_(), sheet: admin ? ss_().getUrl() : undefined });
       case 'config':    return out_({ ok: true, start: start_() });
       case 'setStart':  if (!admin) return denied_(); PropertiesService.getScriptProperties().setProperty('START', String(d.start)); return out_({ ok: true, start: start_() });
       case 'photo':     return out_(savePhoto_(d));
@@ -48,6 +49,7 @@ function doPost(e) {
       case 'getDraft':  return out_({ ok: true, draft: getJson_('Drafts', d.id) });
       case 'list':      if (!admin) return denied_(); return out_({ ok: true, drafts: allJson_('Drafts'), reports: allJson_('Reports'), start: start_() });
       case 'progress':  return out_({ ok: true, start: start_(), reports: allJson_('Reports').map(r => ({ id: r.id, date: r.date, team: r.team, towers: r.towers })) });
+      case 'purge':     if (!admin) return denied_(); return out_(purge_(d.id));
       case 'submit':    if (!admin) return denied_(); return out_(submit_(d.report));
       default:          return out_({ ok: false, error: 'unknown action' });
     }
@@ -68,8 +70,27 @@ const HEAD = {
   Reports: ['ID', 'Date', 'Day', 'Team', 'Towers', 'Centres pegged', 'Leg profiles', 'Not done', 'Start', 'End', 'Crew', 'Vehicle km',
             'Weather', 'GNSS check', 'Witness', 'Issues', 'Remarks', 'Photos', 'Submitted', 'JSON']
 };
+function ss_() {
+  const p = PropertiesService.getScriptProperties();
+  let id = p.getProperty('SHEET_ID');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  const ss = SpreadsheetApp.create('BK220 Pegging Reports');
+  p.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+/** Run once from the editor: creates the Sheet, the tabs and the photo folder, logs the Sheet URL. */
+function setup() {
+  const ss = ss_();
+  ['Drafts', 'Reports'].forEach(n => sh_(n, HEAD[n]));
+  rebuild_();
+  const def = ss.getSheetByName('Sheet1') || ss.getSheetByName('Feuille 1');
+  if (def && ss.getSheets().length > 1) ss.deleteSheet(def);
+  folder_(DriveApp.getRootFolder(), PHOTO_FOLDER);
+  Logger.log('Sheet: ' + ss.getUrl());
+  return ss.getUrl();
+}
 function sh_(name, head) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   if (head && sh.getLastRow() === 0) {
@@ -171,4 +192,11 @@ function rebuild_() {
   const ih = ['Date', 'Team', 'Tower', 'Type', 'Description', 'Report ID'];
   is.getRange(1, 1, 1, ih.length).setValues([ih]).setFontWeight('bold').setBackground('#d9e2f3'); is.setFrozenRows(1);
   if (iss.length) is.getRange(2, 1, iss.length, ih.length).setValues(iss);
+}
+
+function purge_(id) {
+  if (!idOk_(id)) return { ok: false, error: 'bad id' };
+  ['Drafts', 'Reports'].forEach(n => { const sh = sh_(n, HEAD[n]); const r = rowOf_(sh, id); if (r) sh.deleteRow(r); });
+  rebuild_();
+  return { ok: true, deleted: id };
 }
