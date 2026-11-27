@@ -328,15 +328,12 @@
       y += 4;
     }
 
-    // sign-off
-    if (y + 34 > H - 16) { doc.addPage(); y = 16; }
-    section(sec, "Submission and review");
-    const bw = (CW - 6) / 2;
-    const box = (x, head, name, role, extra, sig) => { doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.rect(x, y, bw, 26); doc.setFillColor(...PALE); doc.rect(x, y, bw, 6, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(7.6); doc.setTextColor(...NAVY); doc.text(head, x + 2, y + 4.2); doc.setFontSize(9); doc.setTextColor(22, 33, 47); doc.text(name, x + 2, y + 11.5);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...GREY); doc.text(role, x + 2, y + 15.5); doc.text(extra, x + 2, y + 19.5); if (sig) doc.text("Signature: ............................................", x + 2, y + 24); };
-    box(M, "PREPARED AND SUBMITTED BY", "Wilbert KIRARA", "Survey supervisor", "Issued electronically: " + dd(o.asOf));
-    box(M + bw + 6, "REVIEWED BY (CONSULTANT / ENGINEER)", "..........................................", "IBC & CABIRA", "Date: ....................", true);
+    // issued by (no signature)
+    if (y + 20 > H - 16) { doc.addPage(); y = 16; }
+    section(sec, "Issued by");
+    doc.autoTable({ startY: y, margin: { left: M, right: M }, theme: "grid", styles: Object.assign({}, TS, { fontSize: 8 }), columnStyles: { 0: { cellWidth: 52, fontStyle: "bold", fillColor: PALE } },
+      body: [["Prepared and issued by", "Wilbert KIRARA, survey supervisor"], ["Issued electronically", dd(o.asOf)], ["Source", "Submitted daily reports DPR-PEG-D" + String(Math.max(1, d1)).padStart(2, "0") + " to DPR-PEG-D" + String(Math.min(13, d2)).padStart(2, "0") + (d2 > 13 ? " and buffer days" : "")]] });
+    y = doc.lastAutoTable.finalY + 4;
     // footer
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, H - 11, W - M, H - 11);

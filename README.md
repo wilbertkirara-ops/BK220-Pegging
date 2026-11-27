@@ -17,7 +17,7 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 
 ## Weekly report PDF (supervisor)
 - *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–13 + 2 buffer days). Built only from submitted daily reports.
-- Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, submission box (supervisor, electronic) and consultant review box.
+- Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, issued electronically by the supervisor (no signatures).
 
 ## Google Sheet tabs (written by the server)
 - `Drafts`: one row per day and team, as sent by the phones.
