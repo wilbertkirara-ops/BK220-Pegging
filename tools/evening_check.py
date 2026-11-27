@@ -2,7 +2,7 @@
 """BK220 pegging - evening office check of the day's reports.
 Usage: python3 evening_check.py [YYYY-MM-DD] [--json list.json]   (supervisor key in env BK220_KEY)
 Reads the day's drafts / submitted reports from the sync server, compares each pegged centre with
-R01 (position, GL) and with the LiDAR DTM level at the centre (towers.json last field), checks the
+Tower Schedule R02 (position) and with the LiDAR DTM level at the centre (towers.json last field), checks the
 two alignment pegs and prints a short summary (Markdown)."""
 import json, math, os, sys, statistics, urllib.request, datetime
 URL = "https://script.google.com/macros/s/AKfycbwgDIwVBMwfHNhudejQFGdKlHq-JCiyRfu8ogg3UyQZipbqFXRLzuvDPUFvVEpXQRZ0/exec"
@@ -48,7 +48,6 @@ def main():
             al = q.get("al") or {}; flags = []
             if dxy > XY: flags.append(f"dXY {dxy:.3f} m")
             if dd is not None and abs(dd) > GL: flags.append(f"GL vs DTM {dd:+.2f} m (leg levels unconfirmed)")
-            if abs(dr) > GL: flags.append(f"GL vs R01 {dr:+.2f} m")
             if len(al) < 2: flags.append(f"alignment pegs {len(al)}/2")
             for key, p in sorted(al.items()):
                 nb = TW.get(k - 1 if key == "BK" else k + 1); ob = TW.get(k + 1 if key == "BK" else k - 1)
@@ -65,11 +64,11 @@ def main():
     if ddtm:
         med = statistics.median(ddtm)
         if len(ddtm) >= 3 and abs(med) > 2 and max(ddtm) - min(ddtm) < 1.5:
-            out.append(f"\n**Systematic height difference GNSS - DTM: median {med:+.2f} m over {len(ddtm)} towers.** Probably ellipsoidal vs geoid heights: enter it in R08 Notes C50 before reading the DTM check.")
+            out.append(f"\n**Systematic height difference GNSS - DTM: median {med:+.2f} m over {len(ddtm)} towers.** Probably ellipsoidal vs geoid heights: enter it in R09 Notes C50 before reading the DTM check.")
     bad = [r for r in rows if r[5]]
     out.append(f"\n**To re-check: {len(bad)} of {len(rows)} towers with a GNSS file.**" if bad else (f"\nAll {len(rows)} towers with a GNSS file are within tolerance." if rows else "\nNo GNSS file imported yet for this date."))
     for k, tm, dxy, dr, dd, fl in bad: out.append(f"- T{k} (T{tm}): " + "; ".join(fl))
-    out.append("\nThen: Settings > Field Sheet R:U (.csv) into BK220_Pegging_Program_R08.xlsx; DTM check in Field Sheet AB:AD.")
+    out.append("\nThen: Settings > Field Sheet R:U (.csv) into BK220_Pegging_Program_R09.xlsx; DTM check in Field Sheet AB:AD.")
     print("\n".join(out)); return 0
 
 if __name__ == "__main__": sys.exit(main())

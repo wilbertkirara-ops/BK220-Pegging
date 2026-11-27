@@ -141,7 +141,7 @@
         doc.text("Green: centre and alignment pegs done · orange: centre only · red: not pegged · grey: other towers of the line.", M, y + 2); y += 7; }
     }
     // ---------- towers ----------
-    sec2("Towers pegged – design coordinates (Tower Schedule R01)");
+    sec2("Towers pegged – design coordinates (Tower Schedule R02)");
     const body = [];
     reps.forEach(r => Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b).forEach(k => { const t = o.BY[k], v = r.data.towers[k]; if (!t) return;
       body.push([reps.length > 1 ? "T" + r.team : "", "T" + k, t.ap || "", t.type, sp(t.e), sp(t.n), t.z.toFixed(2), (t.ch / 1000).toFixed(3), t.steep ? "Yes" : "", v.c ? "Done" : "Not done", v.l ? "Done" : "Not done", clean(v.n)]); }));
@@ -185,7 +185,7 @@
     });
     y = doc.lastAutoTable.finalY + 2;
     doc.setFont("helvetica", "italic"); doc.setFontSize(6.8); doc.setTextColor(...GREY);
-    const qn = anyG ? "Tolerances: dXY max. 0.05 m from R01 design; two alignment pegs per tower, 10–15 m from the centre, max. 0.05 m off the line axis. RTK quality checked on every point: fixed solution, HRMS max. 0.02 m, VRMS max. 0.03 m, base within 15 km." + " Pegged GL is the level measured at the centre peg."
+    const qn = anyG ? "Tolerances: dXY max. 0.05 m from R02 design; two alignment pegs per tower, 10–15 m from the centre, max. 0.05 m off the line axis. RTK quality checked on every point: fixed solution, HRMS max. 0.02 m, VRMS max. 0.03 m, base within 15 km." + " Pegged GL is the level measured at the centre peg."
       : "No GNSS file was imported for this day: positions are reported by the teams and are not yet verified against the design.";
     doc.text(qn, M, y + 2.5, { maxWidth: CW });
     y += 5 + doc.splitTextToSize(qn, CW).length * 3.0;
@@ -365,7 +365,7 @@
     y = doc.lastAutoTable.finalY + 6;
 
     // 4. towers pegged this week
-    section(wsn++, "Towers pegged this week – design coordinates (Tower Schedule R01)");
+    section(wsn++, "Towers pegged this week – design coordinates (Tower Schedule R02)");
     const tp = []; for (let k = 1; k <= 174; k++) { const s = st[k]; if (!(s.c && s.c >= o.from && s.c <= o.to)) continue; const t = o.BY[k];
       tp.push(["T" + k, t.ap || "", t.type, sp(t.e), sp(t.n), t.z.toFixed(2), (t.ch / 1000).toFixed(3), t.steep ? "Yes" : "", dd(s.c), "T" + s.team, s.l ? dd(s.l) : "Pending"]); }
     doc.autoTable({ startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid", styles: Object.assign({}, TS, { fontSize: 7 }), headStyles: HS,
