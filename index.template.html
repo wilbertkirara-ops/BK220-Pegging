@@ -280,12 +280,9 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
         <h3>Program (supervisor)</h3>
         <div class="row"><label class="f" for="fProgStart">Day 1<input type="date" id="fProgStart"></label><button class="btn sm" id="saveStart" type="button">Update for all phones</button></div>
         <div class="row"><button class="btn sm" id="expTowers" type="button">Tower status (.csv)</button><button class="btn sm" id="expReports" type="button">Daily reports (.csv)</button></div>
-        <h3>GNSS height</h3>
-        <div class="ldist" id="ldist"></div>
-        <div class="row"><button class="btn sm" id="saveLd" type="button">Save for all phones</button></div>
-        <h3>Workbook R07 and final report</h3>
+        <h3>Workbook R08 and final report</h3>
         <div class="row"><button class="btn sm" id="expField" type="button">Field Sheet R:U (.csv)</button><button class="btn sm" id="expAlign" type="button">Pegged points (.csv)</button></div>
-        <p class="muted" style="margin:0;font-size:12px">Field Sheet: paste into BK220_Pegging_Program_R07.xlsx R6:U179 (pegged on, E, N, GL) and Z6:Z179 (status). Pegged points: centre and alignment pegs as pegged, TM 2005.</p>
+        <p class="muted" style="margin:0;font-size:12px">Field Sheet: paste into BK220_Pegging_Program_R08.xlsx R6:U179 (pegged on, E, N, GL) and Z6:Z179 (status). Pegged points: centre and alignment pegs as pegged, TM 2005.</p>
         <div class="tbl"><table class="mini" id="finalTbl"></table></div>
         <div class="row"><button class="btn sm" id="copyFinal" type="button">Copy final report figures</button></div>
         <div class="status" id="supSetStatus"></div>
@@ -306,15 +303,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.3.0";
+const APP_VERSION = "2.4.0";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
-const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7], dtm:t[9]});
+const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], e:t[4], n:t[5], z:t[6], steep:!!t[7]});
 // bearings of the line axis at each tower: BK towards the previous tower, FW towards the next (end towers: opposite direction)
 for (let k = 1; k <= 174; k++) { const t = BY[k], a = BY[k - 1], b = BY[k + 1], br = (p, q) => (Math.atan2(q.e - p.e, q.n - p.n) * 180 / Math.PI + 360) % 360;
   t.fb = b ? br(t, b) : (br(a, t)); t.bb = a ? br(t, a) : (br(t, b) + 180) % 360; }
-const QC = (gq, t) => GNSS.qc(gq, t, +LEGD._dz || 0);   // _dz = systematic height offset GNSS − R01 set by the supervisor
+const QC = (gq, t) => GNSS.qc(gq, t);
 const NIGHT = d => d<=4 ? "Karongi" : d<=10 ? "Buhanda" : d<=12 ? "Ruhango" : "Kigali (return)";
 const TEAM = {1:"Team 1 · Robert", 2:"Team 2 · Ramadhan"};
 const ISS = ["Landowner refusal","No access / track","Obstacle at centre","Weather","GNSS / instrument","Vehicle","Security","Design query","Other"];
@@ -499,11 +496,9 @@ function renderForm(){
     const gq = form.gpts && form.gpts[k];
     if (gq) { const q = QC(gq, t);
       if (q.dxy != null) chips.push(el("span", {class: q.dxy > GNSS.TOL.xy ? "bad" : "", text:"dXY " + q.dxy.toFixed(3) + " m"}));
-      if (q.dglC != null) chips.push(el("span", {class: Math.abs(q.dglC) > GNSS.TOL.gl ? "bad" : "", text:"dGL " + (Math.abs(q.dglC) < 0.005 ? "0.00" : (q.dglC > 0 ? "+" : "") + q.dglC.toFixed(2)) + " m"}));
-      if (q.ddtm != null) chips.push(el("span", {class: Math.abs(q.ddtm) > GNSS.TOL.gl ? "bad" : "", text:"vs DTM " + (Math.abs(q.ddtm) < 0.005 ? "0.00" : (q.ddtm > 0 ? "+" : "") + q.ddtm.toFixed(2)) + " m"}));
       if (gq.how === "auto") chips.push(el("span", {class:"mut", text:"matched by position (" + (gq.src || "") + ")"}));
       chips.push(el("span", {class: q.alN < 2 ? "bad" : "", text:"Align " + q.alN + "/2" + (q.alOff != null ? " · off line " + q.alOff.toFixed(3) + " m" : "")}));
-      q.flags.filter(f => !/^ALIGNMENT \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01" && f !== "GL vs DTM").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
+      q.flags.filter(f => !/^ALIGNMENT \d/.test(f) && f !== "RE-CHECK XY").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
     if (v.tc) chips.push(el("span", {class:"mut", text:new Date(v.tc).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}));
     list.append(el("div", {class:"tw"},
       el("div", {class:"id"}, el("b", {text:"T" + k}), t.ap ? el("span", {class:"chip ap", text:t.ap}) : null, el("span", {class:"chip", text:t.type}), t.steep ? el("span", {class:"chip st", text:tr("steep")}) : null,
@@ -616,13 +611,11 @@ $("gnssIn").addEventListener("change", async e => {
       if (q.alN === 2 && (!v.l || v.tlAuto)) { const ts = ["BK", "FW"].map(x => gq.al[x].t).filter(Boolean).sort();
         v.l = true; v.tl = ts[ts.length - 1] || v.tl || new Date().toISOString(); v.tlAuto = true; } });
     const bad = res.towers.filter(k => !QC(form.gpts[k], BY[k]).ok);
-    const dat = GNSS.datum(form.gpts, BY), notes = [];
+    const notes = [];
     if (res.auto) notes.push(res.auto + " point(s) matched to towers by position (names other than T15 / T15_BK / T15_FW).");
     if (res.wrong.length) notes.push("Not used, more than 100 m from the BK220 tower of that name: " + res.wrong.slice(0, 6).join(", ") + (res.wrong.length > 6 ? "…" : "") + ".");
     if (res.legPts) notes.push(res.legPts + " leg point(s) not used (not part of the field work).");
     if (res.unmatched) notes.push(res.unmatched + " other point(s) ignored.");
-    if (dat.suspect && !LEGD._dz) notes.push("All towers are " + (dat.med >= 0 ? "+" : "") + dat.med.toFixed(2) + " m from R01 in height: check the height datum (ellipsoidal / geoid) or the antenna height before the GL check is used.");
-    if (parsed.ellipsoidal) notes.push("Heights in this file are ellipsoidal (no geoid on the controller).");
     st.className = "status " + (bad.length ? "err" : "ok");
     st.textContent = f.name + ": towers T" + res.towers.join(", T") + "." + (bad.length ? " To check: T" + bad.join(", T") + "." : " All within tolerance.") +
       (res.ignored.length ? " Ignored (not on this report): T" + res.ignored.join(", T") + "." : "") + (parsed.rejected.length ? " " + parsed.rejected.length + " line(s) not read." : "") + (notes.length ? " " + notes.join(" ") : "");
@@ -896,9 +889,6 @@ function renderSettings(){
   add("User", isSup() ? "Supervisor · Wilbert" : TEAM[myTeam()]); add("Program Day 1", fmtD(START)); add("Waiting to send", QUEUE.length ? QUEUE.join(", ") : "nothing"); add("App version", APP_VERSION);
   $("syncUrl").value = LS.get("url", "") || SYNC_URL_DEFAULT; $("supSettings").hidden = !isSup(); $("fProgStart").value = START; $("langSel").value = I18N.lang;
   if (!isSup()) return;
-  const box = $("ldist"); box.replaceChildren();
-  const dz = el("input", {id:"ld_dz", type:"number", step:"0.01", min:"-50", max:"50", inputmode:"decimal"}); dz.value = LEGD._dz ?? "";
-  box.append(el("label", {class:"f", for:"ld_dz", style:"grid-column:1/-1"}, "Height offset GNSS − R01 (m), only if all towers show the same dGL", dz));
   const F = finalFigures(), tb = $("finalTbl"); tb.replaceChildren(...F.map(([a, b]) => el("tr", null, el("td", {text:a}), el("td", {text:b}))));
 }
 // best GNSS observation per tower from submitted reports (latest date wins)
@@ -906,24 +896,20 @@ function gnssByTower(){
   const m = {}; Object.values(SRV.reports).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => Object.entries(r.gpts || {}).forEach(([k, g]) => { if (g && (g.e != null || Object.keys(g.al || {}).length)) m[k] = {date:r.date, team:r.team, g}; })); return m;
 }
 function finalFigures(){
-  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, gd = 0, al2 = 0, alOut = 0, maxo = 0, maxok = ""; const notPeg = [];
+  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", al2 = 0, alOut = 0, maxo = 0, maxok = ""; const notPeg = [];
   for (let k = 1; k <= 174; k++) { if (st[k].c) peg++; else notPeg.push("T" + k);
     const x = G[k]; if (!x || x.g.e == null) continue; ver++; const q = QC(x.g, BY[k]);
-    if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; } if (Math.abs(q.dglC) > GNSS.TOL.gl) gl++; if (q.ddtm != null && Math.abs(q.ddtm) > GNSS.TOL.gl) gd++;
+    if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; }
     if (q.alN === 2) al2++; if (q.alOff != null) { if (q.alOff > GNSS.TOL.al) alOut++; if (q.alOff > maxo) { maxo = q.alOff; maxok = "T" + k; } } }
   return [["Towers pegged", peg + " / 174"], ["Positions verified by GNSS file", ver + " / 174"], ["Outside horizontal tolerance (0.05 m)", String(outT)], ["Maximum horizontal deviation dXY", maxd.toFixed(3) + " m" + (maxdk ? " (" + maxdk + ")" : "")],
-    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Centre GL differing from the DTM by more than 0.30 m (leg levels unconfirmed)", String(gd)], ["Towers with both alignment pegs", al2 + " / " + ver], ["Alignment pegs off line by more than 0.05 m", String(alOut)], ["Largest alignment offset", maxo.toFixed(3) + " m" + (maxok ? " (" + maxok + ")" : "")],
+    ["Towers with both alignment pegs", al2 + " / " + ver], ["Alignment pegs off line by more than 0.05 m", String(alOut)], ["Largest alignment offset", maxo.toFixed(3) + " m" + (maxok ? " (" + maxok + ")" : "")],
     ["Towers not pegged", notPeg.length ? notPeg.length + " (" + notPeg.slice(0, 20).join(", ") + (notPeg.length > 20 ? ", …" : "") + ")" : "0"]];
 }
-$("saveLd").addEventListener("click", async () => { const ld = {};
-  const dzv = parseFloat($("ld_dz").value); if (isFinite(dzv) && dzv !== 0) ld._dz = dzv;
-  try { const j = await api({action:"setLegDist", legDist:ld}, 30000); LEGD = j.legDist || ld; LS.set("legd", LEGD); $("supSetStatus").textContent = "Saved for all phones."; }
-  catch (e) { $("supSetStatus").textContent = "Not saved: " + e.message; } });
 $("expField").addEventListener("click", () => { const G = gnssByTower(), st = towerStatus();
   dl("BK220_R07_FieldSheet_R-U_Z_" + todayISO() + ".csv", [["Tower", "Pegged on (R)", "Actual E TM2005 (S)", "Actual N TM2005 (T)", "Actual GL (U)", "Status (Z)"]].concat(TW.map(t => { const k = t[0], x = G[k];
     if (!x || x.g.e == null) return ["T" + k, st[k].c ? st[k].cDate : "", "", "", "", st[k].c ? "PEGGED – NO GNSS FILE" : "NOT PEGGED"];
-    const q = QC(x.g, BY[k]); return ["T" + k, x.date, x.g.e.toFixed(3), x.g.n.toFixed(3), (x.g.z - (+LEGD._dz || 0)).toFixed(3), q.flags.length ? q.flags.join("; ") : "OK"]; }))); });
-$("expAlign").addEventListener("click", () => { const G = gnssByTower(), dz = +LEGD._dz || 0, rows = [["Point", "Tower", "Role", "E_TM2005", "N_TM2005", "GL", "Date", "Offset_from_line_m", "Distance_from_centre_m"]];
+    const q = QC(x.g, BY[k]); return ["T" + k, x.date, x.g.e.toFixed(3), x.g.n.toFixed(3), x.g.z.toFixed(3), q.flags.length ? q.flags.join("; ") : "OK"]; }))); });
+$("expAlign").addEventListener("click", () => { const G = gnssByTower(), dz = 0, rows = [["Point", "Tower", "Role", "E_TM2005", "N_TM2005", "GL", "Date", "Offset_from_line_m", "Distance_from_centre_m"]];
   TW.forEach(t => { const k = t[0], x = G[k]; if (!x) return; const q = QC(x.g, BY[k]);
     if (x.g.e != null) rows.push(["T" + k, "T" + k, "Centre", x.g.e.toFixed(3), x.g.n.toFixed(3), (x.g.z - dz).toFixed(3), x.date, "", ""]);
     ["BK", "FW"].forEach(r => { const p = x.g.al && x.g.al[r]; if (!p) return; const a = q.al[r] || {};

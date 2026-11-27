@@ -170,23 +170,22 @@
     const qb = []; let anyG = false;
     reps.forEach(r => Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b).forEach(k => { const t = o.BY[k], v = r.data.towers[k], gq = r.data.gpts && r.data.gpts[k];
       const tm = v.tc ? new Date(v.tc).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
-      if (!gq || !window.GNSS) { qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, "", "", "", "", "", "", "", "", tm, v.c ? "No GNSS file" : "Not pegged"]); return; }
-      anyG = true; const q = window.GNSS.qc(gq, t, o.legDist && +o.legDist._dz || 0);
-      qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, gq.e != null ? sp(gq.e) : "", gq.n != null ? sp(gq.n) : "", q.dxy != null ? q.dxy.toFixed(3) : "", gq.z != null ? (gq.z - (o.legDist && +o.legDist._dz || 0)).toFixed(2) : "",
-        q.dglC != null ? (Math.abs(q.dglC) < 0.005 ? "0.00" : (q.dglC > 0 ? "+" : "") + q.dglC.toFixed(2)) : "", q.ddtm != null ? (Math.abs(q.ddtm) < 0.005 ? "0.00" : (q.ddtm > 0 ? "+" : "") + q.ddtm.toFixed(2)) : "", q.alN + "/2", q.alOff != null ? q.alOff.toFixed(3) : "", tm, q.flags.length ? q.flags.join("; ") : "OK"]); }));
+      if (!gq || !window.GNSS) { qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, "", "", "", "", "", "", tm, v.c ? "No GNSS file" : "Not pegged"]); return; }
+      anyG = true; const q = window.GNSS.qc(gq, t);
+      qb.push([reps.length > 1 ? "T" + r.team : "", "T" + k, gq.e != null ? sp(gq.e) : "", gq.n != null ? sp(gq.n) : "", q.dxy != null ? q.dxy.toFixed(3) : "", gq.z != null ? gq.z.toFixed(2) : "",
+        q.alN + "/2", q.alOff != null ? q.alOff.toFixed(3) : "", tm, q.flags.length ? q.flags.join("; ") : "OK"]); }));
     doc.autoTable({
       startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid",
       styles: { font: "helvetica", fontSize: 6.8, cellPadding: 1.0, lineColor: LINE, lineWidth: 0.2, textColor: [22, 33, 47], valign: "middle" },
       headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 6.4, halign: "center" },
-      head: [["Team", "Tower", "Pegged E (m)", "Pegged N (m)", "dXY (m)", "Pegged GL", "dGL vs R01", "dGL vs DTM", "Align. pegs", "Off line (m)", "Time", "Result"].slice(off)],
+      head: [["Team", "Tower", "Pegged E (m)", "Pegged N (m)", "dXY (m)", "Pegged GL (m)", "Align. pegs", "Off line (m)", "Time", "Result"].slice(off)],
       body: qb.map(r => r.slice(off)),
-      columnStyles: (() => { const c = [{ cellWidth: 10, halign: "center" }, { cellWidth: 11, fontStyle: "bold" }, { cellWidth: 19, halign: "right" }, { cellWidth: 20, halign: "right" }, { cellWidth: 12, halign: "right" }, { cellWidth: 15, halign: "right" }, { cellWidth: 14, halign: "right" }, { cellWidth: 14, halign: "right" }, { cellWidth: 13, halign: "center" }, { cellWidth: 13, halign: "center" }, { cellWidth: 10, halign: "center" }, {}]; const r = {}; c.slice(off).forEach((v, i) => r[i] = v); return r; })(),
-      didParseCell: d => { if (d.section !== "body" || d.column.index !== 11 - off) return; const v = String(d.cell.raw); d.cell.styles.fontStyle = "bold"; d.cell.styles.textColor = v === "OK" ? DONE : /No GNSS/.test(v) ? GREY : STEEP; }
+      columnStyles: (() => { const c = [{ cellWidth: 10, halign: "center" }, { cellWidth: 11, fontStyle: "bold" }, { cellWidth: 22, halign: "right" }, { cellWidth: 23, halign: "right" }, { cellWidth: 14, halign: "right" }, { cellWidth: 18, halign: "right" }, { cellWidth: 15, halign: "center" }, { cellWidth: 15, halign: "center" }, { cellWidth: 11, halign: "center" }, {}]; const r = {}; c.slice(off).forEach((v, i) => r[i] = v); return r; })(),
+      didParseCell: d => { if (d.section !== "body" || d.column.index !== 9 - off) return; const v = String(d.cell.raw); d.cell.styles.fontStyle = "bold"; d.cell.styles.textColor = v === "OK" ? DONE : /No GNSS/.test(v) ? GREY : STEEP; }
     });
     y = doc.lastAutoTable.finalY + 2;
     doc.setFont("helvetica", "italic"); doc.setFontSize(6.8); doc.setTextColor(...GREY);
-    const qn = anyG ? "Tolerances: dXY max. 0.05 m from R01 design; pegged GL within 0.30 m of R01; centre GL within 0.30 m of the LiDAR DTM, otherwise the DTM leg levels of that tower are unconfirmed; two alignment pegs per tower, 10–15 m from the centre, max. 0.05 m off the line axis. RTK quality checked on every point: fixed solution, HRMS max. 0.02 m, VRMS max. 0.03 m, base within 15 km."
-      + (o.legDist && +o.legDist._dz ? " Heights corrected by " + (+o.legDist._dz >= 0 ? "-" : "+") + Math.abs(+o.legDist._dz).toFixed(2) + " m (GNSS to R01 and DTM datum)." : "")
+    const qn = anyG ? "Tolerances: dXY max. 0.05 m from R01 design; two alignment pegs per tower, 10–15 m from the centre, max. 0.05 m off the line axis. RTK quality checked on every point: fixed solution, HRMS max. 0.02 m, VRMS max. 0.03 m, base within 15 km." + " Pegged GL is the level measured at the centre peg."
       : "No GNSS file was imported for this day: positions are reported by the teams and are not yet verified against the design.";
     doc.text(qn, M, y + 2.5, { maxWidth: CW });
     y += 5 + doc.splitTextToSize(qn, CW).length * 3.0;
@@ -277,9 +276,9 @@
     // QC of the week (latest GNSS per tower among the week's reports)
     const wq = { ver: 0, xy: 0, gl: 0, dtm: 0, alOut: 0, alMiss: 0, list: [], avg: 0, n: 0 }; const GW = {};
     reps.filter(inWeek).forEach(r => Object.entries(r.gpts || {}).forEach(([k, gq]) => { if (gq && gq.e != null) GW[k] = gq; }));
-    Object.entries(GW).forEach(([k, gq]) => { const t = o.BY[k], q = window.GNSS ? window.GNSS.qc(gq, t, o.legDist && +o.legDist._dz || 0) : null; if (!q) return; wq.ver++;
-      if (q.dxy > window.GNSS.TOL.xy) wq.xy++; if (Math.abs(q.dglC) > window.GNSS.TOL.gl) wq.gl++; if (q.ddtm != null && Math.abs(q.ddtm) > window.GNSS.TOL.gl) wq.dtm++; if (q.alOff > window.GNSS.TOL.al) wq.alOut++; if (q.alN < 2) wq.alMiss++;
-      if (q.flags.length) wq.list.push(["T" + k, q.dxy != null ? q.dxy.toFixed(3) : "", q.dglC != null ? (q.dglC >= 0 ? "+" : "") + q.dglC.toFixed(2) : "", q.alN + "/2", q.alOff != null ? q.alOff.toFixed(3) : "", q.flags.join("; ")]); });
+    Object.entries(GW).forEach(([k, gq]) => { const t = o.BY[k], q = window.GNSS ? window.GNSS.qc(gq, t) : null; if (!q) return; wq.ver++;
+      if (q.dxy > window.GNSS.TOL.xy) wq.xy++; if (q.alOff > window.GNSS.TOL.al) wq.alOut++; if (q.alN < 2) wq.alMiss++;
+      if (q.flags.length) wq.list.push(["T" + k, q.dxy != null ? q.dxy.toFixed(3) : "", q.alN + "/2", q.alOff != null ? q.alOff.toFixed(3) : "", q.flags.join("; ")]); });
     let tsum = 0; reps.filter(inWeek).forEach(r => { const ts = Object.values(r.towers || {}).map(v => v.tc).filter(Boolean).map(x => new Date(x).getTime()).sort((a, b) => a - b);
       for (let i = 1; i < ts.length; i++) { const dm = (ts[i] - ts[i - 1]) / 60000; if (dm > 0 && dm < 180) { tsum += dm; wq.n++; } } });
     wq.avg = wq.n ? Math.round(tsum / wq.n) : 0;
@@ -317,7 +316,7 @@
       body: [["Cumulative centres pegged at " + dd(asOf), doneEnd + " / 174 (" + Math.round(doneEnd / 1.74) + " %)"], ["Cumulative alignment pegs", cumLegs(asOf) + " / 174"],
         ["Planned to date (program)", planEnd + " / 174"], ["Variance vs program", (varc >= 0 ? "+" : "") + varc + " tower" + (Math.abs(varc) === 1 ? "" : "s") + (varc >= 0 ? " (on or ahead of program)" : " (behind program)")],
         ["Forecast end of pegging", varc >= 0 ? "On program: " + dd(addD(o.start, 12)) : "About " + Math.ceil(-varc / 14) + " day(s) after " + dd(addD(o.start, 12)) + " (2 buffer days available)"],
-        ["Towers checked by GNSS file this week", wq.ver + " / " + weekC + (wq.ver ? "  ·  outside 0.05 m: " + wq.xy + "  ·  GL > 0.30 m: " + wq.gl + "  ·  GL vs DTM > 0.30 m: " + wq.dtm + "  ·  alignment off line: " + wq.alOut + "  ·  alignment incomplete: " + wq.alMiss : "")],
+        ["Towers checked by GNSS file this week", wq.ver + " / " + weekC + (wq.ver ? "  ·  outside 0.05 m: " + wq.xy + "  ·  alignment off line: " + wq.alOut + "  ·  alignment incomplete: " + wq.alMiss : "")],
         ["Average time per tower (centre to centre)", wq.avg ? wq.avg + " min (" + wq.n + " intervals)" : "Not available"]],
       didParseCell: d => { if (d.section === "body" && d.column.index === 1 && d.row.index === 3) { d.cell.styles.textColor = varc >= 0 ? DONE : STEEP; d.cell.styles.fontStyle = "bold"; } } });
     y = doc.lastAutoTable.finalY + 6;
@@ -386,8 +385,8 @@
 
     // re-check list
     if (wq.ver) { section(wsn++, "Towers to re-check (GNSS file against design)");
-      doc.autoTable({ startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid", styles: TS, headStyles: HS, head: [["Tower", "dXY (m)", "dGL (m)", "Align. pegs", "Off line (m)", "Reason"]],
-        body: wq.list.length ? wq.list : [["–", "", "", "", "", "None: every tower checked this week is within tolerance."]], columnStyles: { 0: { fontStyle: "bold", cellWidth: 14 }, 1: { cellWidth: 16, halign: "right" }, 2: { cellWidth: 16, halign: "right" }, 3: { cellWidth: 18, halign: "center" }, 4: { cellWidth: 16, halign: "right" } } });
+      doc.autoTable({ startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid", styles: TS, headStyles: HS, head: [["Tower", "dXY (m)", "Align. pegs", "Off line (m)", "Reason"]],
+        body: wq.list.length ? wq.list : [["–", "", "", "", "None: every tower checked this week is within tolerance."]], columnStyles: { 0: { fontStyle: "bold", cellWidth: 14 }, 1: { cellWidth: 16, halign: "right" }, 2: { cellWidth: 18, halign: "center" }, 3: { cellWidth: 18, halign: "right" } } });
       y = doc.lastAutoTable.finalY + 6; }
     // issues
     section(wsn++, "Issues register (this week)");

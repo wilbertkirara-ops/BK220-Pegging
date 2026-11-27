@@ -23,8 +23,7 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - *Import GNSS file* (per report): CSV/TXT export of the controller in Rwanda TM 2005. Field work per tower (v2.2): the centre peg and two line-alignment pegs on the line axis, 10–15 m from the centre: `T15_BK` towards the previous tower and `T15_FW` towards the next (end towers: opposite direction). Centre names `T15`, `15` or `AP05`.
   - Columns are read by header name (`Point Name, North, East, Height, Solution, HRMS, VRMS, HD to Base, UTC Start Time`); `Height` is used, never ellipsoidal/antenna/stake heights.
   - Points with other names (`Pt42`) are matched by position: centre within 1 m of the design centre, alignment peg 7–18 m from the centre within 3° of the line direction. A tower name more than 100 m from that BK220 tower is refused (file of another job).
-  - Checks: dXY max. 0.05 m from R01, GL within 0.30 m of R01 and of the LiDAR DTM at the centre (towers.json last field; beyond 0.30 m the DTM leg levels of the tower are unconfirmed), both alignment pegs present, max. 0.05 m off the line axis, 10–15 m from the centre (9.5–15.5 accepted), on the right side; RTK quality per point (fixed, HRMS ≤ 0.02 m, VRMS ≤ 0.03 m, base within 15 km). Pegging time = UTC observation time + 2 h.
-  - If every tower shows the same height difference, the import warns (ellipsoidal vs geoid heights, antenna height). The supervisor can set *Height offset GNSS − R01* in Settings; it is removed from the GL check, the PDFs and the exports.
+  - Checks in the field: dXY max. 0.05 m from R01, both alignment pegs present, max. 0.05 m off the line axis, 10–15 m from the centre (9.5–15.5 accepted), on the right side; RTK quality per point (fixed, HRMS ≤ 0.02 m, VRMS ≤ 0.03 m, base within 15 km). Pegging time = UTC observation time + 2 h.
   - Controller import files: `BK220_Controller_Import_{All,Team1_Robert,Team2_Ramadhan}_TM2005.csv` (Point Name, North, East, Height, Code), centre + BK + FW at 12 m.
 - Tower photos record the phone position: distance from the design tower shown on the tower and in the PDF caption (red above 30 m).
 - *Go* button per tower opens Google Maps directions to the tower (TM 2005 converted to WGS84 in the app, geo.js).
@@ -50,3 +49,5 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 ## Updating
 Edit `index.template.html`, run `python3 build.py <URL>`, bump `CACHE` in `sw.js`, push.
 `SYNC_TOKEN` in the app is public and only stops casual misuse; the supervisor key is the real protection.
+
+- Ground levels are recorded as measured; their comparison with R01 and the LiDAR DTM is done in the office (workbook R08, Field Sheet AB:AD).

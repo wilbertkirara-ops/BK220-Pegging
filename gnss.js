@@ -11,7 +11,7 @@
    Coordinates must be Rwanda TM 2005 (E 330 000–680 000, N 4 640 000–4 920 000). */
 (function (g) {
   "use strict";
-  const TOL = { xy: 0.05, gl: 0.30, far: 5.0, hrms: 0.02, vrms: 0.03, base: 15000, auto: 1.0, autoAng: 12, wrong: 100, al: 0.05, alMin: 9.5, alMax: 15.5, alAng: 3 };
+  const TOL = { xy: 0.05, far: 5.0, hrms: 0.02, vrms: 0.03, base: 15000, auto: 1.0, autoAng: 12, wrong: 100, al: 0.05, alMin: 9.5, alMax: 15.5, alAng: 3 };
   const NAME = /^T?0*(\d{1,3})(?:[\s_\-.]*(?:(BK|FW)|([ABCD])[\s_\-.]*0*(\d{1,2})))?$/i;
   const APNAME = /^AP[\s_\-.]*0*(\d{1,3})(?:[\s_\-.]*(?:(BK|FW)|([ABCD])[\s_\-.]*0*(\d{1,2})))?$/i;
   const isE = v => v > 330000 && v < 680000, isN = v => v > 4640000 && v < 4920000, isZ = v => v > 800 && v < 4600;
@@ -131,15 +131,14 @@
     return { d, off: along > 0 ? off : Infinity };
   }
 
-  /* QC of one tower. t = design {e, n, z, dtm, bb, fb} (dtm = LiDAR DTM level at the centre, the check of the DTM leg levels). datumOff = systematic height offset of the file (m), or 0. */
-  function qc(gq, t, datumOff) {
+  /* QC of one tower in the field: position of the centre and of the two alignment pegs, RTK quality.
+     t = design {e, n, bb, fb}. Ground levels are recorded as measured and compared in the office (workbook). */
+  function qc(gq, t) {
     const r = { has: !!gq && gq.e != null, flags: [], alN: 0, al: {} };
     if (!gq) { r.flags.push("NO GNSS"); return r; }
     if (gq.e != null) {
-      r.dxy = Math.hypot(gq.e - t.e, gq.n - t.n); r.dgl = gq.z - t.z; r.dglC = r.dgl - (datumOff || 0);
+      r.dxy = Math.hypot(gq.e - t.e, gq.n - t.n);
       if (r.dxy > TOL.far) r.flags.push("FAR FROM DESIGN"); else if (r.dxy > TOL.xy) r.flags.push("RE-CHECK XY");
-      if (Math.abs(r.dglC) > TOL.gl) r.flags.push("GL vs R01");
-      if (t.dtm != null) { r.ddtm = gq.z - t.dtm - (datumOff || 0); if (Math.abs(r.ddtm) > TOL.gl) r.flags.push("GL vs DTM"); }
       qual(gq.q).forEach(x => r.flags.push(x));
     } else r.flags.push("NO CENTRE");
     ["BK", "FW"].forEach(key => { const p = gq.al && gq.al[key]; if (!p) return; r.alN++; const a = alCheck(p, gq, t, key); r.al[key] = a;
@@ -153,15 +152,5 @@
     return r;
   }
 
-  /* Systematic height offset over several towers (ellipsoidal vs orthometric heights, wrong antenna height).
-     gpts = {k: gq}, BY = design. Returns {n, med, spread, suspect}. */
-  function datum(gpts, BY) {
-    const d = Object.entries(gpts || {}).filter(([k, gq]) => gq && gq.e != null && BY[k] && Math.hypot(gq.e - BY[k].e, gq.n - BY[k].n) < TOL.far)
-      .map(([k, gq]) => gq.z - BY[k].z).sort((a, b) => a - b);
-    if (!d.length) return { n: 0, med: 0, spread: 0, suspect: false };
-    const med = d[Math.floor(d.length / 2)], spread = d[d.length - 1] - d[0];
-    return { n: d.length, med, spread, suspect: d.length >= 2 && Math.abs(med) > 2 && spread < 1.5 };
-  }
-
-  g.GNSS = { parse, attach, qc, qual, datum, TOL };
+  g.GNSS = { parse, attach, qc, qual, TOL };
 })(typeof window !== "undefined" ? window : globalThis);
