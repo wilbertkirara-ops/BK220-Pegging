@@ -51,3 +51,4 @@ Edit `index.template.html`, run `python3 build.py <URL>`, bump `CACHE` in `sw.js
 `SYNC_TOKEN` in the app is public and only stops casual misuse; the supervisor key is the real protection.
 
 - Ground levels are recorded as measured; their comparison with R01 and the LiDAR DTM is done in the office (workbook R08, Field Sheet AB:AD).
+- Evening office check: `BK220_KEY=<supervisor key> python3 tools/evening_check.py [YYYY-MM-DD]` reads the day's drafts and reports and lists the towers to re-check (dXY, GL vs DTM, GL vs R01, alignment pegs, RTK fix).
