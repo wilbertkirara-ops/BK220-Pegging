@@ -19,6 +19,14 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–13 + 2 buffer days). Built only from submitted daily reports.
 - Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, issued electronically by the supervisor (no signatures).
 
+## Field quality control (v2)
+- *Import GNSS file* (per report): CSV/TXT export of the controller in Rwanda TM 2005. Centre `T15`, profile `T15_A_03`…`T15_D_10` (variants T15A3, 15-A-03 accepted). Ticks centre and legs automatically and checks: dXY max. 0.05 m from R01, GL within 0.30 m of R01, 40 profile points, profile points at the right distance, leg-level difference above 3 m (leg level read at the centre-to-leg distance of the tower type set in Settings, otherwise at 10 m). Results appear on each tower and in the daily/weekly PDF.
+- Tower photos record the phone position: distance from the design tower shown on the tower and in the PDF caption (red above 30 m).
+- *Go* button per tower opens Google Maps directions to the tower (TM 2005 converted to WGS84 in the app, geo.js).
+- Time of each centre tick is kept: time per tower in the QC table and average time per tower in the weekly report.
+- Supervisor: re-plan of the remaining towers (Progress tab) pushed to all phones; alert after 19:00 when a team has not sent its report; exports for workbook R07 (Field Sheet R:U/Z, Leg Profiles G:P) and the figures of the final pegging report (Settings).
+- Interface in English, French or Kinyarwanda. Team notes are translated to English on the server (Google LanguageApp) when the PDF is built.
+
 ## Google Sheet tabs (written by the server)
 - `Drafts`: one row per day and team, as sent by the phones.
 - `Reports`: official daily reports (supervisor only).

@@ -76,6 +76,16 @@ textarea{min-height:70px;resize:vertical}
 .tph .pend{position:absolute;bottom:2px;left:2px;font-size:9px;background:var(--peg);color:#fff;border-radius:3px;padding:0 3px}
 .tph svg{width:22px;height:22px}
 .phx{font-size:12px}
+.qc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.qc span{padding:2px 7px;border-radius:4px;background:var(--done-soft);color:var(--done);font-weight:600}
+.qc span.bad{background:var(--peg-soft);color:var(--peg)}
+.qc span.mut{background:var(--chip);color:var(--muted);font-weight:500}
+.navbtn{font:600 12px var(--f-body);padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--navy);text-decoration:none;white-space:nowrap}
+.alert{padding:10px 12px;border-radius:6px;background:#FDE2E2;color:#9B1C1C;border-left:4px solid #C92A2A;font-size:14px;font-weight:600;margin-bottom:12px}
+@media (prefers-color-scheme:dark){.alert{background:#3A1616;color:#FFB4B4}}
+.langs{display:flex;gap:6px;margin-bottom:12px}.langs .btn{flex:1}
+table.mini{border-collapse:collapse;font-size:13px;width:100%}table.mini td,table.mini th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.ldist{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .chip{font:500 11px var(--f-mono);padding:2px 6px;border-radius:4px;background:var(--chip);color:var(--muted);white-space:nowrap}
 .chip.ap{background:var(--apbg);color:var(--apfg)}
 .chip.st{background:transparent;color:var(--steep);border:1px solid var(--steep)}
@@ -143,10 +153,10 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
       <div class="chips"><button class="hchip" id="roleChip" type="button">–</button><button class="hchip" id="syncChip" type="button"><span class="dot" id="syncDot"></span><span id="syncTxt">Offline</span></button></div>
     </div>
     <nav role="tablist" id="nav" hidden>
-      <button role="tab" data-v="report" aria-selected="true">Daily report</button>
-      <button role="tab" data-v="inbox" aria-selected="false" id="tabInbox" hidden>To review</button>
-      <button role="tab" data-v="progress" aria-selected="false">Progress</button>
-      <button role="tab" data-v="settings" aria-selected="false">Settings</button>
+      <button role="tab" data-v="report" aria-selected="true" data-i18n="tab_report">Daily report</button>
+      <button role="tab" data-v="inbox" aria-selected="false" id="tabInbox" hidden data-i18n="tab_inbox">To review</button>
+      <button role="tab" data-v="progress" aria-selected="false" data-i18n="tab_progress">Progress</button>
+      <button role="tab" data-v="settings" aria-selected="false" data-i18n="tab_settings">Settings</button>
     </nav>
   </div>
 </header>
@@ -155,14 +165,15 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
   <!-- SETUP -->
   <section id="v-setup" class="setup" hidden>
     <div class="panel">
-      <h2>Who uses this phone?</h2>
-      <p class="muted" style="margin-top:0">Asked once. It sets the team on every report.</p>
-      <button class="btn rolebtn" type="button" data-role="t1">Team 1 · Robert<small>Pegs the first 7 towers of each day</small></button>
-      <button class="btn rolebtn" type="button" data-role="t2">Team 2 · Ramadhan<small>Pegs the next 7 towers of each day</small></button>
-      <button class="btn rolebtn" type="button" data-role="sup">Supervisor · Wilbert<small>Reviews the drafts and submits the official reports</small></button>
+      <div class="langs" role="group" aria-label="Language"><button class="btn sm" type="button" data-lang="en">English</button><button class="btn sm" type="button" data-lang="fr">Français</button><button class="btn sm" type="button" data-lang="rw">Kinyarwanda</button></div>
+      <h2 data-i18n="who">Who uses this phone?</h2>
+      <p class="muted" style="margin-top:0" data-i18n="who_sub">Asked once. It sets the team on every report.</p>
+      <button class="btn rolebtn" type="button" data-role="t1">Team 1 · Robert<small data-i18n="role_t1">Pegs the first 7 towers of each day</small></button>
+      <button class="btn rolebtn" type="button" data-role="t2">Team 2 · Ramadhan<small data-i18n="role_t2">Pegs the next 7 towers of each day</small></button>
+      <button class="btn rolebtn" type="button" data-role="sup">Supervisor · Wilbert<small data-i18n="role_sup">Reviews the drafts and submits the official reports</small></button>
       <div id="supBox" hidden class="stack" style="margin-top:6px">
-        <label class="f" for="supKey">Supervisor key<input id="supKey" type="password" autocomplete="off"></label>
-        <button class="btn pri" type="button" id="supGo">Check and continue</button>
+        <label class="f" for="supKey"><span data-i18n="sup_key">Supervisor key</span><input id="supKey" type="password" autocomplete="off"></label>
+        <button class="btn pri" type="button" id="supGo" data-i18n="check_continue">Check and continue</button>
         <div class="status" id="supStatus"></div>
       </div>
     </div>
@@ -170,42 +181,46 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 
   <!-- REPORT -->
   <section id="v-report" hidden>
+    <div class="alert" id="repAlert" hidden></div>
     <div class="notice" id="repNotice" hidden></div>
     <div class="grid2">
       <div class="panel stack">
         <div class="row">
-          <label class="f" for="fDate">Date<input type="date" id="fDate"></label>
-          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px" id="teamPick"><span style="font-size:12px;font-weight:600;color:var(--muted)">Team</span>
+          <label class="f" for="fDate"><span data-i18n="date">Date</span><input type="date" id="fDate"></label>
+          <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px" id="teamPick"><span style="font-size:12px;font-weight:600;color:var(--muted)" data-i18n="team">Team</span>
             <div class="seg" role="group" aria-label="Team"><button type="button" data-t="1" aria-pressed="true">T1 · Robert</button><button type="button" data-t="2" aria-pressed="false">T2 · Ramadhan</button></div></div>
         </div>
         <div class="daycard" id="dayCard"></div>
         <div>
-          <h3 style="margin-top:4px">Towers</h3>
+          <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:4px 0" data-i18n="towers">Towers</h3>
+            <label class="btn sm" for="gnssIn" style="cursor:pointer"><span data-i18n="import_gnss">Import GNSS file</span><input type="file" id="gnssIn" accept=".csv,.txt,text/csv,text/plain" hidden></label></div>
+          <p class="muted" style="margin:0 0 4px;font-size:12px" data-i18n="gnss_help">CSV/TXT from the controller</p>
+          <div class="status" id="gnssStatus"></div>
           <div id="towerList"></div>
           <div class="row" style="margin-top:8px">
-            <label class="f" for="addTw" style="flex:0 1 170px">Add tower (catch-up / extra)<input id="addTw" inputmode="numeric" placeholder="e.g. 31"></label>
-            <button class="btn sm" id="addTwBtn" type="button">Add</button>
+            <label class="f" for="addTw" style="flex:0 1 170px"><span data-i18n="add_tower">Add tower (catch-up / extra)</span><input id="addTw" inputmode="numeric" placeholder="31"></label>
+            <button class="btn sm" id="addTwBtn" type="button" data-i18n="add">Add</button>
           </div>
         </div>
       </div>
       <div class="panel stack">
-        <h2>Day log</h2>
-        <div class="row"><label class="f" for="fStart">Start on site<input type="time" id="fStart"></label><label class="f" for="fEnd">End on site<input type="time" id="fEnd"></label></div>
-        <div class="row"><label class="f" for="fCrew">Crew (persons)<input type="number" id="fCrew" min="0" inputmode="numeric"></label><label class="f" for="fKm">Vehicle km<input type="number" id="fKm" min="0" inputmode="numeric"></label></div>
+        <h2 data-i18n="day_log">Day log</h2>
+        <div class="row"><label class="f" for="fStart"><span data-i18n="start_site">Start on site</span><input type="time" id="fStart"></label><label class="f" for="fEnd"><span data-i18n="end_site">End on site</span><input type="time" id="fEnd"></label></div>
+        <div class="row"><label class="f" for="fCrew"><span data-i18n="crew">Crew (persons)</span><input type="number" id="fCrew" min="0" inputmode="numeric"></label><label class="f" for="fKm"><span data-i18n="km">Vehicle km</span><input type="number" id="fKm" min="0" inputmode="numeric"></label></div>
         <div class="row">
-          <label class="f" for="fWeather">Weather<select id="fWeather"><option value="">–</option><option>Dry</option><option>Light rain</option><option>Heavy rain</option><option>Fog / low cloud</option></select></label>
-          <label class="f" for="fGnss">GNSS check on control<select id="fGnss"><option value="">–</option><option>OK</option><option>Not done</option><option>Out of tolerance</option></select></label>
+          <label class="f" for="fWeather"><span data-i18n="weather">Weather</span><select id="fWeather"><option value="">–</option><option value="Dry" data-v="Dry">Dry</option><option value="Light rain" data-v="Light rain">Light rain</option><option value="Heavy rain" data-v="Heavy rain">Heavy rain</option><option value="Fog / low cloud" data-v="Fog / low cloud">Fog / low cloud</option></select></label>
+          <label class="f" for="fGnss"><span data-i18n="gnss_check">GNSS check on control</span><select id="fGnss"><option value="">–</option><option value="OK" data-v="OK">OK</option><option value="Not done" data-v="Not done">Not done</option><option value="Out of tolerance" data-v="Out of tolerance">Out of tolerance</option></select></label>
         </div>
-        <label class="f" for="fWitness">EDCL / Engineer witness (name, or blank)<input id="fWitness"></label>
-        <div><h3 style="margin-top:4px">Issues</h3><div id="issueList"></div><button class="btn sm" id="addIssue" type="button">Add issue</button></div>
-        <div><h3 style="margin-top:4px">Other photos (optional)</h3><p class="muted" style="margin:0 0 6px;font-size:12px">Each tower has its own photo button in the tower list. Use this only for access, obstacles, general views.</p><div class="photos" id="photoList"></div>
-          <label class="btn sm" for="photoIn" style="display:inline-block;margin-top:8px">Add photo<input type="file" id="photoIn" accept="image/*" multiple hidden></label></div>
-        <label class="f" for="fRemarks">Remarks / plan for tomorrow<textarea id="fRemarks"></textarea></label>
+        <label class="f" for="fWitness"><span data-i18n="witness">EDCL / Engineer witness (name, or blank)</span><input id="fWitness"></label>
+        <div><h3 style="margin-top:4px" data-i18n="issues">Issues</h3><div id="issueList"></div><button class="btn sm" id="addIssue" type="button" data-i18n="add_issue">Add issue</button></div>
+        <div><h3 style="margin-top:4px" data-i18n="other_photos">Other photos (optional)</h3><p class="muted" style="margin:0 0 6px;font-size:12px" data-i18n="other_photos_help">Each tower has its own photo button.</p><div class="photos" id="photoList"></div>
+          <label class="btn sm" for="photoIn" style="display:inline-block;margin-top:8px"><span data-i18n="add_photo">Add photo</span><input type="file" id="photoIn" accept="image/*" multiple hidden></label></div>
+        <label class="f" for="fRemarks"><span data-i18n="remarks">Remarks / plan for tomorrow</span><textarea id="fRemarks"></textarea></label>
       </div>
     </div>
     <div class="bar">
       <div class="status" id="saveStatus"></div>
-      <button class="btn sm" id="shareWa" type="button">Text summary</button>
+      <button class="btn sm" id="shareWa" type="button" data-i18n="text_summary">Text summary</button>
       <button class="btn" id="pdfBtn" type="button">PDF report</button>
       <button class="btn pri" id="saveDraft" type="button">Save draft</button>
       <button class="btn" id="delRep" type="button" hidden>Delete report</button>
@@ -215,6 +230,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 
   <!-- INBOX (supervisor) -->
   <section id="v-inbox" hidden>
+    <div class="alert" id="missAlert" hidden></div>
     <div class="panel">
       <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Reports by day</h2><button class="btn sm" id="refresh" type="button">Refresh</button></div>
       <div class="tbl" style="margin-top:10px"><table class="list"><thead><tr><th>Day</th><th>Date</th><th>Team 1 · Robert</th><th>Team 2 · Ramadhan</th></tr></thead><tbody id="inboxBody"></tbody></table></div>
@@ -239,6 +255,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
       <div class="stack">
         <div class="panel detail" id="twDetail"><h2>Tower details</h2><p class="empty">Tap a tower in the grid.</p></div>
         <div class="panel chart"><h2>Planned vs pegged</h2><div id="chart"></div></div>
+        <div class="panel stack" id="replanBox" hidden>
+          <h2>Re-plan the remaining towers</h2>
+          <p class="muted" style="margin:0;font-size:13px">Spreads every tower not yet pegged over the remaining days, Team 1 first half of each day, Team 2 second half. Applied plans replace the original program on all phones from the first day chosen.</p>
+          <div class="row"><label class="f" for="rpFrom">From<input type="date" id="rpFrom"></label><label class="f" for="rpTo">To (last day)<input type="date" id="rpTo"></label></div>
+          <div class="row"><button class="btn sm" id="rpPreview" type="button">Preview</button><button class="btn sm pri" id="rpApply" type="button" disabled>Apply to all phones</button><button class="btn sm" id="rpClear" type="button">Back to original program</button></div>
+          <div class="status" id="rpStatus"></div>
+          <div class="tbl" id="rpTable"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -246,19 +270,29 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
   <!-- SETTINGS -->
   <section id="v-settings" hidden>
     <div class="panel stack" style="max-width:640px">
-      <h2>Settings</h2>
+      <h2 data-i18n="tab_settings">Settings</h2>
+      <label class="f" for="langSel"><span data-i18n="language">Language</span><select id="langSel"><option value="en">English</option><option value="fr">Français</option><option value="rw">Kinyarwanda</option></select></label>
       <div class="detail"><dl id="setInfo"></dl></div>
       <label class="f" for="syncUrl">Sync server (Apps Script /exec URL)<input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
-      <div class="row"><button class="btn sm" id="saveUrl" type="button">Test &amp; save</button><button class="btn sm" id="syncNow" type="button">Sync now</button></div>
+      <div class="row"><button class="btn sm" id="saveUrl" type="button" data-i18n="test_save">Test &amp; save</button><button class="btn sm" id="syncNow" type="button" data-i18n="sync_now">Sync now</button></div>
       <div class="status" id="urlStatus"></div>
       <div id="supSettings" hidden class="stack">
         <h3>Program (supervisor)</h3>
         <div class="row"><label class="f" for="fProgStart">Day 1<input type="date" id="fProgStart"></label><button class="btn sm" id="saveStart" type="button">Update for all phones</button></div>
         <div class="row"><button class="btn sm" id="expTowers" type="button">Tower status (.csv)</button><button class="btn sm" id="expReports" type="button">Daily reports (.csv)</button></div>
+        <h3>Centre-to-leg distance per tower type (m)</h3>
+        <p class="muted" style="margin:0;font-size:12px">From the tower drawings. Used to read each leg level on its profile. Blank = level at 10 m.</p>
+        <div class="ldist" id="ldist"></div>
+        <div class="row"><button class="btn sm" id="saveLd" type="button">Save leg distances</button></div>
+        <h3>Workbook R07 and final report</h3>
+        <div class="row"><button class="btn sm" id="expField" type="button">Field Sheet R:U (.csv)</button><button class="btn sm" id="expLegs" type="button">Leg Profiles G:P (.csv)</button></div>
+        <p class="muted" style="margin:0;font-size:12px">Paste into BK220_Pegging_Program_R07.xlsx: Field Sheet R6:U179 (pegged on, E, N, GL) and Z6:Z179 (status); Leg Profiles G6:P701.</p>
+        <div class="tbl"><table class="mini" id="finalTbl"></table></div>
+        <div class="row"><button class="btn sm" id="copyFinal" type="button">Copy final report figures</button></div>
         <div class="status" id="supSetStatus"></div>
       </div>
-      <h3>This phone</h3>
-      <div class="row"><button class="btn sm" id="changeRole" type="button">Change user</button></div>
+      <h3 data-i18n="this_phone">This phone</h3>
+      <div class="row"><button class="btn sm" id="changeRole" type="button" data-i18n="change_user">Change user</button></div>
     </div>
   </section>
   <footer>Surveyed &amp; Designed by: Wilbert KIRARA &amp; Sami Boukhris · Employer EDCL · Consultant IBC &amp; CABIRA · Contractor JV SOCOL &amp; SINOHYDRO</footer>
@@ -268,9 +302,12 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:20px 0 calc(2
 <script src="./lib/jspdf.umd.min.js"></script>
 <script src="./lib/jspdf.plugin.autotable.min.js"></script>
 <script src="./report.js"></script>
+<script src="./geo.js"></script>
+<script src="./gnss.js"></script>
+<script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "2.0.0";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
@@ -279,6 +316,7 @@ const NIGHT = d => d<=4 ? "Karongi" : d<=10 ? "Buhanda" : d<=12 ? "Ruhango" : "K
 const TEAM = {1:"Team 1 · Robert", 2:"Team 2 · Ramadhan"};
 const ISS = ["Landowner refusal","No access / track","Obstacle at centre","Weather","GNSS / instrument","Vehicle","Security","Design query","Other"];
 const $ = id => document.getElementById(id);
+const tr = k => I18N.t(k);
 const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); if (attrs) for (const [a,v] of Object.entries(attrs)) { if (a === "class") n.className = v; else if (a === "text") n.textContent = v; else if (a.startsWith("on")) n.addEventListener(a.slice(2), v); else if (v !== false && v != null) n.setAttribute(a, v === true ? "" : v); } kids.flat().forEach(k => k != null && n.append(k)); return n; };
 const fmtD = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString("en-GB", {weekday:"short", day:"2-digit", month:"2-digit", year:"numeric"}); };
 const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
@@ -308,9 +346,15 @@ const IDB = (() => { let p; const open = () => p || (p = new Promise((res, rej) 
   return { put:(k,v) => tx("readwrite", s => s.put(v,k)), get:k => tx("readonly", s => s.get(k)), del:k => tx("readwrite", s => s.delete(k)) }; })();
 
 // ---------- program ----------
-function plan(d, team){ if (d < 1 || d > 13) return []; if (d === 13) return team === 1 ? [169,170,171,172,173,174] : []; const b = 14*(d-1); return (team === 1 ? [1,2,3,4,5,6,7] : [8,9,10,11,12,13,14]).map(i => b+i); }
+function basePlan(d, team){ if (d < 1 || d > 13) return []; if (d === 13) return team === 1 ? [169,170,171,172,173,174] : []; const b = 14*(d-1); return (team === 1 ? [1,2,3,4,5,6,7] : [8,9,10,11,12,13,14]).map(i => b+i); }
+let PLANOV = LS.get("planov", {});   // re-plan from the supervisor: {date: {1:[..], 2:[..]}}
+let LEGD = LS.get("legd", {});       // centre-to-leg distance per tower type (m)
+function plan(d, team){ const ov = PLANOV[addDays(START, d-1)]; if (ov) return (ov[team] || []).slice(); return basePlan(d, team); }
+const isReplanned = d => !!PLANOV[addDays(START, d-1)];
 const dayOf = date => diffDays(date, START) + 1;
-const PLAN_DAY = {}; for (let d=1; d<=13; d++) [1,2].forEach(t => plan(d,t).forEach(k => PLAN_DAY[k] = {d, t}));
+let PLAN_DAY = {};
+function rebuildPlanDay(){ PLAN_DAY = {}; for (let d=1; d<=15; d++) [1,2].forEach(t => plan(d,t).forEach(k => PLAN_DAY[k] = {d, t})); }
+rebuildPlanDay();
 const docId = (date, team) => date + "_T" + team;
 
 // ---------- server ----------
@@ -336,6 +380,8 @@ async function sync(){
   try {
     const cfg = await api({action:"config"}, 15000);
     if (cfg.start && cfg.start !== START) { START = cfg.start; LS.set("start", START); onStartChange(); }
+    if (cfg.plan && JSON.stringify(cfg.plan) !== JSON.stringify(PLANOV)) { PLANOV = cfg.plan; LS.set("planov", PLANOV); rebuildPlanDay(); if (form && !dirty) loadForm(); }
+    if (cfg.legDist) { LEGD = cfg.legDist; LS.set("legd", LEGD); }
     for (const id of [...QUEUE]) {
       const dr = DRAFTS[id]; if (!dr) { QUEUE = QUEUE.filter(x => x !== id); continue; }
       for (const p of [...(dr.photos || []), ...Object.values(dr.towers || {}).map(v => v.photo).filter(Boolean)]) {
@@ -352,7 +398,7 @@ async function sync(){
       PROG = {reports:j.reports.map(r => ({id:r.id, date:r.date, team:r.team, towers:r.towers})), at:SRV.at}; LS.set("prog", PROG); }
     else { const j = await api({action:"progress"}, 30000); PROG = {reports:j.reports, at:new Date().toISOString()}; LS.set("prog", PROG); }
     refreshChip(); rerender();
-    if (form && DRAFTS[form.id] && !QUEUE.includes(form.id) && !dirty) status(isSup() ? "Draft synced." : "Sent to Wilbert.", "ok");
+    if (form && DRAFTS[form.id] && !QUEUE.includes(form.id) && !dirty) status(isSup() ? "Draft synced." : tr("sent") + ".", "ok");
   } catch (e) { syncChip("err", navigator.onLine ? "Sync error" : "Offline – saved"); $("urlStatus").textContent = "Last sync: " + e.message; }
   finally { syncing = false; }
 }
@@ -403,13 +449,13 @@ function loadForm(){
 }
 function stateOf(id){
   const rep = SRV.reports[id], sd = SRV.drafts[id], ld = DRAFTS[id];
-  if (!isSup()) return ld ? (QUEUE.includes(id) ? ["dr", "Saved on phone – waiting to send"] : ["sub", "Sent to Wilbert"]) : ["mi", "Not started"];
+  if (!isSup()) return ld ? (QUEUE.includes(id) ? ["dr", tr("saved_wait")] : ["sub", tr("sent")]) : ["mi", tr("not_started")];
   if (rep) { const nd = newest(sd, ld); return nd && (nd.updatedAt || "") > (rep.updatedAt || "") ? ["dr", "Submitted · newer draft"] : ["sub", "Submitted"]; }
   return sd || ld ? ["dr", "Draft – to review"] : ["mi", "Not started"];
 }
 function renderDayCard(){
   const d = dayOf(cur.date), card = $("dayCard"); card.replaceChildren(); const p = plan(d, cur.team);
-  if (d >= 1 && d <= 13) card.append(el("div", null, el("b", {text:"D" + d + " · " + fmtD(cur.date)}), el("div", {class:"muted", text:p.length ? "Planned: T" + p[0] + " – T" + p[p.length-1] + " (" + p.length + " towers)" : "No towers planned for this team today"})), el("div", {class:"muted", text:"Night stop: " + NIGHT(d)}));
+  if ((d >= 1 && d <= 13) || (p.length && d <= 15)) card.append(el("div", null, el("b", {text:(d <= 13 ? "D" + d : "Buffer") + " · " + fmtD(cur.date)}), el("div", {class:"muted", text:p.length ? tr("planned") + ": T" + p.join(", T") + (isReplanned(d) ? " (" + tr("replanned") + ")" : "") : "–"})), el("div", {class:"muted", text:tr("night_stop") + ": " + NIGHT(Math.min(d, 13))}));
   else if (d > 13 && d <= 15) card.append(el("div", null, el("b", {text:"Buffer day · " + fmtD(cur.date)}), el("div", {class:"muted", text:"Rain, refused access, re-checks. Add the towers worked below."})));
   else card.append(el("div", null, el("b", {text:fmtD(cur.date)}), el("div", {class:"muted", text:"Outside the program (Day 1 = " + fmtD(START) + "). Add any towers worked below."})));
   const s = stateOf(docId(cur.date, cur.team)); card.append(el("span", {class:"pill " + s[0], text:s[1]}));
@@ -425,28 +471,48 @@ function renderForm(){
     const t = BY[k], v = form.towers[k]; if (!t) return;
     const planned = PLAN_DAY[k] && PLAN_DAY[k].d === form.day && PLAN_DAY[k].t === cur.team;
     const mk = (key, label) => { const cb = el("input", {type:"checkbox", id:"tw" + k + key}); cb.checked = !!v[key];
-      cb.addEventListener("change", () => { v[key] = cb.checked; if (key === "l" && cb.checked) v.c = true; if (key === "c" && !cb.checked) v.l = false; touch(); renderForm(); });
+      cb.addEventListener("change", () => { v[key] = cb.checked; const now = new Date().toISOString();
+        if (key === "l" && cb.checked) { v.c = true; v.tl = v.tl || now; v.tc = v.tc || now; }
+        if (key === "c" && cb.checked) v.tc = v.tc || now;
+        if (key === "c" && !cb.checked) { v.l = false; delete v.tc; delete v.tl; }
+        if (key === "l" && !cb.checked) delete v.tl;
+        touch(); renderForm(); });
       return el("label", {class:"tick" + (v[key] ? " on" : ""), for:"tw" + k + key}, cb, label); };
-    const note = el("input", {id:"twn" + k, placeholder:"Note (offset, refusal, obstacle…)"}); note.value = v.n || "";
+    const note = el("input", {id:"twn" + k, placeholder:tr("note_ph")}); note.value = v.n || "";
     note.addEventListener("input", () => { v.n = note.value; touch(); });
     const fin = el("input", {type:"file", accept:"image/*", capture:"environment", id:"tp" + k, hidden:true});
-    fin.addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-      try { const blob = await shrink(f); const key = form.id + "_T" + k + "_" + Date.now().toString(36); await IDB.put(key, blob); v.photo = {k:key, url:null}; saveLocal(true); renderForm(); }
+    fin.addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; status(tr("locating"), "");
+      try { const [blob, geo] = await Promise.all([shrink(f), getPos()]); const key = form.id + "_T" + k + "_" + Date.now().toString(36); await IDB.put(key, blob);
+        v.photo = {k:key, url:null, geo, at:new Date().toISOString()}; saveLocal(true); renderForm(); }
       catch (err) { status("Photo not added: " + err.message, "err"); } });
     const ph = el("button", {class:"tph" + (v.photo ? " has" : ""), type:"button", "aria-label": v.photo ? "Replace photo of tower " + k : "Take photo of tower " + k, onclick:() => fin.click()});
-    if (v.photo) { const im = el("img", {alt:"Tower " + k}); ph.append(im); setPhotoSrc(im, v.photo); if (!v.photo.url) ph.append(el("span", {class:"pend", text:"to send"})); }
+    if (v.photo) { const im = el("img", {alt:"Tower " + k}); ph.append(im); setPhotoSrc(im, v.photo); if (!v.photo.url) ph.append(el("span", {class:"pend", text:"↑"})); }
     else ph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+    const w = TM05.toWGS(t.e, t.n);
+    const go = el("a", {class:"navbtn", href:"https://www.google.com/maps/dir/?api=1&destination=" + w.lat.toFixed(7) + "," + w.lon.toFixed(7), target:"_blank", rel:"noopener", text:tr("go") + " ↗"});
+    // QC chips: photo distance, GNSS results, time
+    const chips = [];
+    const pd = photoDist(v.photo, t); if (pd != null) chips.push(el("span", {class: pd > 30 ? "bad" : "", text:"Photo " + Math.round(pd) + " m " + tr(pd > 30 ? "photo_far" : "photo_near")}));
+    const gq = form.gpts && form.gpts[k];
+    if (gq) { const q = GNSS.qc(gq, t, LEGD[t.type]);
+      if (q.dxy != null) chips.push(el("span", {class: q.dxy > GNSS.TOL.xy ? "bad" : "", text:"dXY " + q.dxy.toFixed(3) + " m"}));
+      if (q.dgl != null) chips.push(el("span", {class: Math.abs(q.dgl) > GNSS.TOL.gl ? "bad" : "", text:"dGL " + (q.dgl >= 0 ? "+" : "") + q.dgl.toFixed(2) + " m"}));
+      chips.push(el("span", {class: q.pts < 40 ? "bad" : "", text:q.pts + "/40 pts"}));
+      if (q.spread != null) chips.push(el("span", {class: q.spread > GNSS.TOL.legs ? "bad" : "", text:"Legs Δ " + q.spread.toFixed(2) + " m"}));
+      q.flags.filter(f => !/^PROFILE \d/.test(f) && f !== "RE-CHECK XY" && f !== "GL vs R01" && f !== "LEGS > 3 m").forEach(f => chips.push(el("span", {class:"bad", text:f}))); }
+    if (v.tc) chips.push(el("span", {class:"mut", text:new Date(v.tc).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"})}));
     list.append(el("div", {class:"tw"},
-      el("div", {class:"id"}, el("b", {text:"T" + k}), t.ap ? el("span", {class:"chip ap", text:t.ap}) : null, el("span", {class:"chip", text:t.type}), t.steep ? el("span", {class:"chip st", text:"steep"}) : null,
-        !planned ? el("span", {class:"chip", text:"extra"}) : null, !planned ? el("button", {class:"link", type:"button", text:"remove", style:"font-size:12px", onclick:() => { delete form.towers[k]; touch(); renderForm(); }}) : null),
-      mk("c", "Centre"), mk("l", "Legs A–D"),
+      el("div", {class:"id"}, el("b", {text:"T" + k}), t.ap ? el("span", {class:"chip ap", text:t.ap}) : null, el("span", {class:"chip", text:t.type}), t.steep ? el("span", {class:"chip st", text:tr("steep")}) : null,
+        !planned ? el("span", {class:"chip", text:tr("extra")}) : null, go, !planned ? el("button", {class:"link", type:"button", text:tr("remove"), style:"font-size:12px", onclick:() => { delete form.towers[k]; touch(); renderForm(); }}) : null),
+      mk("c", tr("centre")), mk("l", tr("legs")),
       el("div", {class:"xy mono", text:"E " + fmtN(t.e) + "  N " + fmtN(t.n) + "  GL " + t.z.toFixed(2) + "  Ch " + (t.ch/1000).toFixed(3) + " km"}),
-      el("div", {class:"note"}, ph, fin, note, v.photo ? el("button", {class:"link phx", type:"button", text:"remove photo", onclick:() => { delete v.photo; touch(); renderForm(); }}) : null)));
+      chips.length ? el("div", {class:"qc"}, chips) : null,
+      el("div", {class:"note"}, ph, fin, note, v.photo ? el("button", {class:"link phx", type:"button", text:tr("remove_photo"), onclick:() => { delete v.photo; touch(); renderForm(); }}) : null)));
   });
   FIELDS.forEach(([id, key]) => { const n = $(id); if (document.activeElement !== n) n.value = form[key] ?? ""; });
   const il = $("issueList"); il.replaceChildren();
   (form.issues || []).forEach((is, i) => {
-    const sel = el("select", {id:"isc" + i, "aria-label":"Issue type"}, ISS.map(x => el("option", {text:x}))); sel.value = is.cat || ISS[0];
+    const sel = el("select", {id:"isc" + i, "aria-label":"Issue type"}, ISS.map(x => el("option", {value:x, text:I18N.opt(x)}))); sel.value = is.cat || ISS[0];
     const tw = el("input", {id:"ist" + i, placeholder:"Tower", "aria-label":"Tower", inputmode:"numeric"}); tw.value = is.tower || "";
     const tx = el("input", {id:"isx" + i, class:"t", placeholder:"What happened, what is needed", "aria-label":"Description"}); tx.value = is.text || "";
     sel.addEventListener("change", () => { is.cat = sel.value; touch(); });
@@ -454,17 +520,18 @@ function renderForm(){
     tx.addEventListener("input", () => { is.text = tx.value; touch(); });
     il.append(el("div", {class:"iss"}, sel, tw, tx, el("button", {class:"btn sm x", type:"button", text:"Remove", onclick:() => { form.issues.splice(i,1); touch(); renderForm(); }})));
   });
-  if (!(form.issues || []).length) il.append(el("p", {class:"empty", style:"padding:0 0 8px", text:"No issues recorded."}));
+  if (!(form.issues || []).length) il.append(el("p", {class:"empty", style:"padding:0 0 8px", text:tr("no_issue")}));
   renderPhotos();
-  $("pdfBtn").textContent = isSup() ? "Day PDF (both teams)" : "PDF report";
-  $("submit").hidden = !isSup(); $("delRep").hidden = !isSup() || !(SRV.reports[form.id] || SRV.drafts[form.id]); $("delRep").textContent = "Delete report"; delArm = false; $("saveDraft").textContent = isSup() ? "Save draft" : "Save & send to Wilbert";
+  $("pdfBtn").textContent = isSup() ? "Day PDF (both teams)" : tr("pdf_report");
+  $("submit").hidden = !isSup(); $("delRep").hidden = !isSup() || !(SRV.reports[form.id] || SRV.drafts[form.id]); $("delRep").textContent = "Delete report"; delArm = false; $("saveDraft").textContent = isSup() ? "Save draft" : tr("save_send");
   $("saveDraft").className = "btn" + (isSup() ? "" : " pri");
   $("submit").textContent = SRV.reports[form.id] ? "Update submitted report" : "Submit report";
   $("teamPick").hidden = !isSup();
   const n = $("repNotice");
-  if (!syncUrl()) { n.hidden = false; n.textContent = "No sync server set yet. Reports are kept on this phone until it is set in Settings."; }
-  else if (!isSup()) { n.hidden = false; n.textContent = "Save after each tower. The report is sent to Wilbert when there is network; he checks and submits the official report."; }
+  if (!syncUrl()) { n.hidden = false; n.textContent = tr("no_server"); }
+  else if (!isSup()) { n.hidden = false; n.textContent = tr("team_notice"); }
   else n.hidden = true;
+  const miss = missingNow(); $("repAlert").hidden = !miss.length; if (miss.length) $("repAlert").textContent = "After 19:00: no report yet today from " + miss.join(" and ") + ".";
 }
 FIELDS.forEach(([id, key]) => { const h = () => { form[key] = $(id).value; touch(); }; $(id).addEventListener("input", h); $(id).addEventListener("change", h); });
 $("addIssue").addEventListener("click", () => { (form.issues = form.issues || []).push({cat:ISS[0], tower:"", text:""}); touch(); renderForm(); $("isx" + (form.issues.length-1))?.focus(); });
@@ -472,13 +539,13 @@ $("addTwBtn").addEventListener("click", addTower);
 $("addTw").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTower(); } });
 function addTower(){ const k = parseInt($("addTw").value, 10); if (!BY[k]) { status("Tower number must be between 1 and 174.", "err"); return; } if (!form.towers[k]) form.towers[k] = {c:false, l:false, n:""}; $("addTw").value = ""; touch(); renderForm(); }
 let dirty = false, autoT = null;
-function touch(){ dirty = true; status("Not saved yet.", ""); clearTimeout(autoT); autoT = setTimeout(() => saveLocal(true), 4000); }
+function touch(){ dirty = true; status(tr("not_saved"), ""); clearTimeout(autoT); autoT = setTimeout(() => saveLocal(true), 4000); }
 function status(t, cls){ const s = $("saveStatus"); s.textContent = t; s.className = "status " + (cls || ""); }
 function saveLocal(auto){
   form.updatedAt = new Date().toISOString(); form.by = ROLE ? ROLE.r : "";
   DRAFTS[form.id] = clone(form); if (!QUEUE.includes(form.id)) QUEUE.push(form.id);
   const ok = LS.set("drafts", DRAFTS) && LS.set("queue", QUEUE); dirty = false;
-  status(ok ? (auto ? "Saved on this phone." : "Saved on this phone. Sending…") : "Phone storage full: delete old photos or export.", ok ? "ok" : "err");
+  status(ok ? (auto ? tr("saved_phone") : tr("sending")) : "Phone storage full: delete old photos or export.", ok ? "ok" : "err");
   renderDayCard(); refreshChip(); if (!auto) sync();
 }
 $("fDate").addEventListener("change", () => { if (!$("fDate").value) return; if (dirty) saveLocal(true); cur.date = $("fDate").value; loadForm(); });
@@ -523,6 +590,63 @@ $("shareWa").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(txt); status("Summary copied. Paste it in the WhatsApp group.", "ok"); }
   catch(e) { location.href = "https://wa.me/?text=" + encodeURIComponent(txt); }
 });
+
+
+// ---------- position, photo distance ----------
+function getPos(){ return new Promise(res => { if (!navigator.geolocation) return res(null);
+  navigator.geolocation.getCurrentPosition(p => res({lat:p.coords.latitude, lon:p.coords.longitude, acc:Math.round(p.coords.accuracy)}), () => res(null), {enableHighAccuracy:true, timeout:15000, maximumAge:60000}); }); }
+function photoDist(p, t){ if (!p || !p.geo) return null; const q = TM05.toTM(p.geo.lat, p.geo.lon); return Math.hypot(q.e - t.e, q.n - t.n); }
+
+// ---------- GNSS file import ----------
+$("gnssIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const st = $("gnssStatus");
+  try {
+    const parsed = GNSS.parse(await f.text());
+    if (!parsed.points.length) { st.className = "status err"; st.textContent = parsed.utm ? "File is in UTM 35S. Export the points in Rwanda TM 2005." : "No tower point found in " + f.name + ". Names expected: T15, T15_A_03."; return; }
+    const allowed = new Set(Object.keys(form.towers).map(Number));
+    const res = GNSS.attach(form, parsed, f.name, allowed);
+    res.towers.forEach(k => { const v = form.towers[k], gq = form.gpts[k], q = GNSS.qc(gq, BY[k], LEGD[BY[k].type]);
+      if (gq.e != null && !v.c) { v.c = true; v.tc = v.tc || new Date().toISOString(); }
+      if (q.pts >= 40 && !v.l) { v.l = true; v.tl = v.tl || new Date().toISOString(); } });
+    const bad = res.towers.filter(k => !GNSS.qc(form.gpts[k], BY[k], LEGD[BY[k].type]).ok);
+    st.className = "status " + (bad.length ? "err" : "ok");
+    st.textContent = f.name + ": " + parsed.points.length + " points, towers T" + res.towers.join(", T") + "." + (bad.length ? " To check: T" + bad.join(", T") + "." : " All within tolerance.") +
+      (res.ignored.length ? " Ignored (not on this report): T" + res.ignored.join(", T") + "." : "") + (parsed.rejected.length ? " " + parsed.rejected.length + " line(s) not read." : "");
+    saveLocal(true); renderForm();
+  } catch (err) { st.className = "status err"; st.textContent = "File not read: " + err.message; }
+});
+
+// ---------- missing reports (supervisor, after 19:00) ----------
+function missingNow(){
+  if (!isSup()) return []; if (new Date().getHours() < 19) return [];
+  const dt = todayISO(), d = dayOf(dt), out = [];
+  [1, 2].forEach(tm => { if (!plan(d, tm).length) return; const id = docId(dt, tm); if (!(SRV.reports[id] || SRV.drafts[id] || DRAFTS[id])) out.push(TEAM[tm]); });
+  return out;
+}
+
+// ---------- language ----------
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { I18N.set(b.dataset.lang); $("langSel").value = I18N.lang; rerender(); }));
+$("langSel").addEventListener("change", () => { I18N.set($("langSel").value); rerender(); });
+
+// ---------- translation of team text (reports are in English) ----------
+let TRC = LS.get("tr", {});
+async function translateTexts(arr){
+  const need = [...new Set(arr.filter(x => x && x.trim() && !(x in TRC)))];
+  if (need.length && navigator.onLine && syncUrl()) {
+    try { for (let i = 0; i < need.length; i += 40) { const part = need.slice(i, i + 40); const j = await api({action:"translate", texts:part}, 45000); part.forEach((x, n) => TRC[x] = j.texts[n] || x); }
+      LS.set("tr", TRC); } catch (e) {}
+  }
+  return x => (x && TRC[x]) || x;
+}
+async function englishCopy(data){
+  const d = clone(data), strs = [];
+  Object.values(d.towers || {}).forEach(v => strs.push(v.n)); (d.issues || []).forEach(i => strs.push(i.text)); strs.push(d.remarks); (d.photos || []).forEach(p => strs.push(p.cap));
+  const T = await translateTexts(strs);
+  Object.values(d.towers || {}).forEach(v => { if (v.n) v.n = T(v.n); }); (d.issues || []).forEach(i => { if (i.text) i.text = T(i.text); });
+  if (d.remarks) d.remarks = T(d.remarks); (d.photos || []).forEach(p => { if (p.cap) p.cap = T(p.cap); });
+  return d;
+}
 
 // photos
 const urlCache = {};
@@ -579,15 +703,18 @@ async function buildPdf(date, list){
   try {
     const logos = {edcl: await logoData("./img/logo-edcl.jpg"), ibc: await logoData("./img/logo-ibc.jpg"), cabira: await logoData("./img/logo-cabira.jpg")};
     const st = towerStatus(); list.forEach(r => Object.entries(r.data.towers || {}).forEach(([k, v]) => { if (!st[k]) return; if (v.c) st[k].c = true; if (v.l) st[k].l = true; }));
+    busy(true, "Translating notes to English…");
+    for (const r of list) r.data = await englishCopy(r.data);
     const photos = []; let miss = 0, n = 0;
     for (const r of list) {
       const tm = list.length > 1 ? " · Team " + r.team : "";
       for (const k of Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b)) { const v = r.data.towers[k]; if (!v.photo) continue;
         n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(v.photo);
-        if (d) photos.push(Object.assign(d, {caption:"T" + k + (BY[k].ap ? " · " + BY[k].ap : "") + tm + (v.c ? "" : " · centre not pegged")})); else miss++; }
+        const pd = photoDist(v.photo, BY[k]);
+        if (d) photos.push(Object.assign(d, {caption:"T" + k + (BY[k].ap ? " · " + BY[k].ap : "") + tm + (pd != null ? " · taken " + Math.round(pd) + " m from design" : "") + (v.c ? "" : " · centre not pegged"), far: pd != null && pd > 30})); else miss++; }
       for (const p of (r.data.photos || [])) { n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(p); if (d) photos.push(Object.assign(d, {caption:(p.cap || "General view") + tm})); else miss++; }
     }
-    const out = window.BKReport.build({reports:list, date, day:dayOf(date), night:NIGHT(dayOf(date)), BY, progress:st, logos, photos});
+    const out = window.BKReport.build({reports:list, date, day:dayOf(date), night:NIGHT(Math.min(dayOf(date), 13)), BY, TW, progress:st, logos, photos, legDist:LEGD});
     return Object.assign(out, {miss});
   } finally { busy(false); }
 }
@@ -616,7 +743,7 @@ async function dayPdf(dt){
 }
 async function weekPdf(w){
   if (navigator.onLine) await sync();
-  const reports = Object.values(SRV.reports);
+  let reports = Object.values(SRV.reports);
   if (!reports.some(r => r.date >= w.from && r.date <= w.to)) { alert0("No submitted report in week " + w.n + " yet."); return; }
   busy(true, "Preparing the weekly PDF…");
   try {
@@ -631,7 +758,9 @@ async function weekPdf(w){
       for (const c of cand) { if (k >= 3) break; n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(c.p);
         if (d) { photos.push(Object.assign(d, {caption: fmtD(dt).slice(0, 10) + " · " + c.cap + " · Team " + c.tm})); k++; } }
     }
-    const out = window.BKReport.buildWeekly({week:w.n, from:w.from, to:w.to, start:START, reports, BY, plan, logos, photos, asOf:todayISO()});
+    busy(true, "Translating notes to English…");
+    reports = await Promise.all(reports.map(r => r.date >= w.from && r.date <= w.to ? englishCopy(r) : r));
+    const out = window.BKReport.buildWeekly({week:w.n, from:w.from, to:w.to, start:START, reports, BY, TW, plan, basePlan, logos, photos, asOf:todayISO(), legDist:LEGD});
     busy(false);
     const how = await sharePdf(out);
     alert0(how === "shared" ? "Weekly PDF shared." : how === "downloaded" ? "Weekly PDF saved in Downloads: " + out.name : "Sharing cancelled.");
@@ -652,6 +781,7 @@ $("refresh").addEventListener("click", sync);
 function openReport(dt, tm){ if (dirty) saveLocal(true); cur.date = dt; cur.team = tm; $("fDate").value = dt; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.t === tm ? "true" : "false")); loadForm(); show("report"); }
 function weeks(){ return [{n:1, from:START, to:addDays(START, 6)}, {n:2, from:addDays(START, 7), to:addDays(START, 14)}]; }
 function renderInbox(){
+  const miss = missingNow(); $("missAlert").hidden = !miss.length; if (miss.length) $("missAlert").textContent = "After 19:00: no report yet today from " + miss.join(" and ") + ". Call the team leader.";
   const wb = $("weekBtns"); wb.replaceChildren();
   weeks().forEach(w => wb.append(el("button", {class:"btn", type:"button", text:"Week " + w.n + " PDF (" + fmtD(w.from).slice(5, 10) + " – " + fmtD(w.to).slice(5, 10) + ")", onclick:() => weekPdf(w)})));
   const hb = $("inboxBody"); hb.replaceChildren();
@@ -683,14 +813,15 @@ function towerStatus(){
 function renderProgress(){
   const st = towerStatus(), t = todayISO(), d = dayOf(t);
   const nc = Object.values(st).filter(s => s.c).length, nl = Object.values(st).filter(s => s.l).length;
-  const planned = d < 1 ? 0 : Math.min(174, Object.values(PLAN_DAY).filter(p => p.d <= Math.min(d, 13)).length);
+  let planned = 0; for (let i = 1; i <= Math.min(d, 13); i++) planned += basePlan(i, 1).length + basePlan(i, 2).length;   // original program
   const kpi = (l, v, s, f) => el("div", {class:"kpi"}, el("div", {class:"l", text:l}), el("div", {class:"v", text:v}), el("div", {class:"s", text:s}), f != null ? el("div", {class:"meter"}, el("i", {style:"width:" + Math.round(f*100) + "%"})) : null);
   $("kpis").replaceChildren(kpi("Centres pegged", nc + " / 174", planned ? "Planned to date: " + planned : "Starts " + fmtD(START), nc/174),
     kpi("Leg profiles done", nl + " / 174", "4 legs × 10 points per tower", nl/174),
     kpi("Program day", d < 1 ? "–" : d > 13 ? (d <= 15 ? "Buffer" : "Ended") : "D" + d + " / 13", d < 1 ? "In " + (1-d) + " day" + (1-d > 1 ? "s" : "") : fmtD(t), d < 1 ? 0 : Math.min(1, d/13)),
     kpi("Last update", PROG.at ? new Date(PROG.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}) : "–", PROG.at ? fmtD(PROG.at.slice(0,10)) : "Not synced yet", null));
   const g = $("tgrid"); g.replaceChildren();
-  for (let dd = 1; dd <= 13; dd++) { const row = el("div", {class:"trow"}, el("div", {class:"lab", text:"D" + dd + " · " + fmtD(addDays(START, dd-1)).slice(5, 10)}));
+  const lastDay = plan(15,1).length + plan(15,2).length ? 15 : plan(14,1).length + plan(14,2).length ? 14 : 13;
+  for (let dd = 1; dd <= lastDay; dd++) { const row = el("div", {class:"trow"}, el("div", {class:"lab", text:(dd <= 13 ? "D" + dd : "B" + (dd - 13)) + (isReplanned(dd) ? "*" : "") + " · " + fmtD(addDays(START, dd-1)).slice(5, 10)}));
     [1,2].forEach(tm => { const p = plan(dd, tm); for (let i=0; i<7; i++) { const k = p[i]; if (!k) { row.append(el("div", {class:"cell gap", "aria-hidden":"true"})); continue; }
       const s = st[k]; row.append(el("button", {class:"cell" + (s.l ? " l" : s.c ? " c" : "") + (BY[k].steep ? " st" : "") + (selTower === k ? " sel" : ""), type:"button", text:String(k), "aria-label":"Tower " + k, onclick:() => { selTower = k; renderProgress(); }})); } });
     g.append(row); }
@@ -706,7 +837,7 @@ function renderProgress(){
   const mk = (tag, a, txt) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   [0, 50, 100, 150, 174].forEach(v => { mk("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)"}); mk("text", {x:L-6, y:y(v)+4, "text-anchor":"end", "font-size":10, fill:"var(--muted)"}, v); });
   for (let i = 0; i < n; i += 3) mk("text", {x:x(i), y:H-8, "text-anchor":"middle", "font-size":10, fill:"var(--muted)"}, i < 13 ? "D" + (i+1) : "B" + (i-12));
-  let cum = 0; const pp = []; for (let i = 0; i < n; i++) { if (i < 13) cum += plan(i+1,1).length + plan(i+1,2).length; pp.push(x(i) + "," + y(cum)); }
+  let cum = 0; const pp = []; for (let i = 0; i < n; i++) { cum += basePlan(i+1,1).length + basePlan(i+1,2).length; pp.push(x(i) + "," + y(Math.min(174, cum))); }
   mk("polyline", {points:pp.join(" "), fill:"none", stroke:"var(--plan)", "stroke-width":3, "stroke-dasharray":"6 4"});
   const last = Math.min(n, Math.max(0, d)), act = [];
   for (let i = 0; i < last; i++) { const dt = addDays(START, i); act.push([x(i), y(Object.values(st).filter(s => s.c && s.cDate <= dt).length), Object.values(st).filter(s => s.c && s.cDate <= dt).length]); }
@@ -714,14 +845,74 @@ function renderProgress(){
   mk("line", {x1:L+10, x2:L+28, y1:T, y2:T, stroke:"var(--plan)", "stroke-width":3, "stroke-dasharray":"6 4"}); mk("text", {x:L+34, y:T+4, "font-size":11, fill:"var(--muted)"}, "Planned");
   mk("line", {x1:L+100, x2:L+118, y1:T, y2:T, stroke:"var(--done)", "stroke-width":3}); mk("text", {x:L+124, y:T+4, "font-size":11, fill:"var(--muted)"}, "Centres pegged");
   $("chart").replaceChildren(svg);
+  $("replanBox").hidden = !isSup();
+  if (isSup() && !$("rpFrom").value) { $("rpFrom").value = addDays(todayISO() < START ? START : todayISO(), todayISO() < START ? 0 : 1); $("rpTo").value = addDays(START, 12); }
 }
+
+// ---------- re-plan (supervisor) ----------
+function peggedSet(){ // towers with centre pegged in any submitted report or newest draft
+  const s = new Set(); [SRV.reports, SRV.drafts, DRAFTS].forEach(o => Object.values(o).forEach(r => Object.entries(r.towers || {}).forEach(([k, v]) => { if (v.c) s.add(+k); }))); return s; }
+let RP = null;
+$("rpPreview").addEventListener("click", () => {
+  const from = $("rpFrom").value, to = $("rpTo").value, st = $("rpStatus");
+  if (!from || !to || to < from) { st.className = "status err"; st.textContent = "Choose a valid period."; return; }
+  const done = peggedSet(), rem = TW.map(t => t[0]).filter(k => !done.has(k));
+  const days = []; for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  const per = Math.ceil(rem.length / days.length); RP = {};
+  days.forEach((d, i) => { const chunk = rem.slice(i * per, (i + 1) * per); if (!chunk.length) return; const h = Math.ceil(chunk.length / 2); RP[d] = {1:chunk.slice(0, h), 2:chunk.slice(h)}; });
+  st.className = "status"; st.textContent = rem.length + " towers not yet pegged over " + days.length + " days: " + per + " per day (" + Math.ceil(per / 2) + " per team)." + (per > 14 ? " Above the 7 per team per day of the program." : "");
+  const tb = el("table", {class:"mini"}, el("tr", null, el("th", {text:"Date"}), el("th", {text:"Team 1"}), el("th", {text:"Team 2"})),
+    Object.entries(RP).map(([d, v]) => el("tr", null, el("td", {text:fmtD(d)}), el("td", {text:v[1].length ? "T" + v[1][0] + "–T" + v[1][v[1].length-1] + " (" + v[1].length + ")" : "–"}), el("td", {text:v[2].length ? "T" + v[2][0] + "–T" + v[2][v[2].length-1] + " (" + v[2].length + ")" : "–"}))));
+  $("rpTable").replaceChildren(tb); $("rpApply").disabled = !Object.keys(RP).length;
+});
+$("rpApply").addEventListener("click", async () => {
+  if (!RP) return; const st = $("rpStatus");
+  try { const j = await api({action:"setPlan", plan:RP, from:$("rpFrom").value}, 30000); PLANOV = j.plan || {}; LS.set("planov", PLANOV); rebuildPlanDay();
+    st.className = "status ok"; st.textContent = "Re-plan applied. Teams receive it at their next sync."; $("rpApply").disabled = true; renderProgress(); if (!dirty) loadForm(); }
+  catch (e) { st.className = "status err"; st.textContent = "Not applied: " + e.message; }
+});
+$("rpClear").addEventListener("click", async () => {
+  const st = $("rpStatus");
+  try { await api({action:"setPlan", plan:{}, clearAll:true}, 30000); PLANOV = {}; LS.set("planov", PLANOV); rebuildPlanDay(); st.className = "status ok"; st.textContent = "Original program restored."; renderProgress(); if (!dirty) loadForm(); }
+  catch (e) { st.className = "status err"; st.textContent = "Not done: " + e.message; }
+});
 
 // ---------- settings ----------
 function renderSettings(){
   const dl = $("setInfo"); dl.replaceChildren(); const add = (a, b) => dl.append(el("dt", {text:a}), el("dd", {style:"margin:0", text:b}));
   add("User", isSup() ? "Supervisor · Wilbert" : TEAM[myTeam()]); add("Program Day 1", fmtD(START)); add("Waiting to send", QUEUE.length ? QUEUE.join(", ") : "nothing"); add("App version", APP_VERSION);
-  $("syncUrl").value = LS.get("url", "") || SYNC_URL_DEFAULT; $("supSettings").hidden = !isSup(); $("fProgStart").value = START;
+  $("syncUrl").value = LS.get("url", "") || SYNC_URL_DEFAULT; $("supSettings").hidden = !isSup(); $("fProgStart").value = START; $("langSel").value = I18N.lang;
+  if (!isSup()) return;
+  const types = [...new Set(TW.map(t => t[2]))].sort(); const box = $("ldist"); box.replaceChildren();
+  types.forEach(ty => { const i = el("input", {id:"ld_" + ty.replace("+", "p"), type:"number", step:"0.01", min:"0", max:"10", inputmode:"decimal"}); i.value = LEGD[ty] ?? ""; box.append(el("label", {class:"f", for:i.id}, ty, i)); });
+  const F = finalFigures(), tb = $("finalTbl"); tb.replaceChildren(...F.map(([a, b]) => el("tr", null, el("td", {text:a}), el("td", {text:b}))));
 }
+// best GNSS observation per tower from submitted reports (latest date wins)
+function gnssByTower(){
+  const m = {}; Object.values(SRV.reports).sort((a, b) => a.date < b.date ? -1 : 1).forEach(r => Object.entries(r.gpts || {}).forEach(([k, g]) => { if (g && (g.e != null || Object.values(g.prof || {}).some(a => a.length))) m[k] = {date:r.date, team:r.team, g}; })); return m;
+}
+function finalFigures(){
+  const G = gnssByTower(), st = towerStatus(); let peg = 0, ver = 0, outT = 0, maxd = 0, maxdk = "", gl = 0, legs = 0, maxs = 0, maxsk = ""; const notPeg = [];
+  for (let k = 1; k <= 174; k++) { if (st[k].c) peg++; else notPeg.push("T" + k);
+    const x = G[k]; if (!x || x.g.e == null) continue; ver++; const q = GNSS.qc(x.g, BY[k], LEGD[BY[k].type]);
+    if (q.dxy > GNSS.TOL.xy) outT++; if (q.dxy > maxd) { maxd = q.dxy; maxdk = "T" + k; } if (Math.abs(q.dgl) > GNSS.TOL.gl) gl++;
+    if (q.spread != null) { if (q.spread > GNSS.TOL.legs) legs++; if (q.spread > maxs) { maxs = q.spread; maxsk = "T" + k; } } }
+  return [["Towers pegged", peg + " / 174"], ["Positions verified by GNSS file", ver + " / 174"], ["Outside horizontal tolerance (0.05 m)", String(outT)], ["Maximum horizontal deviation dXY", maxd.toFixed(3) + " m" + (maxdk ? " (" + maxdk + ")" : "")],
+    ["Pegged GL differing from R01 by more than 0.30 m", String(gl)], ["Leg-level difference above 3 m", String(legs)], ["Largest leg-level difference", maxs.toFixed(2) + " m" + (maxsk ? " (" + maxsk + ")" : "")],
+    ["Towers not pegged", notPeg.length ? notPeg.length + " (" + notPeg.slice(0, 20).join(", ") + (notPeg.length > 20 ? ", …" : "") + ")" : "0"]];
+}
+$("saveLd").addEventListener("click", async () => { const ld = {}; [...new Set(TW.map(t => t[2]))].forEach(ty => { const v = parseFloat($("ld_" + ty.replace("+", "p")).value); if (isFinite(v) && v > 0) ld[ty] = v; });
+  try { const j = await api({action:"setLegDist", legDist:ld}, 30000); LEGD = j.legDist || ld; LS.set("legd", LEGD); $("supSetStatus").textContent = "Leg distances saved for all phones."; }
+  catch (e) { $("supSetStatus").textContent = "Not saved: " + e.message; } });
+$("expField").addEventListener("click", () => { const G = gnssByTower(), st = towerStatus();
+  dl("BK220_R07_FieldSheet_R-U_Z_" + todayISO() + ".csv", [["Tower", "Pegged on (R)", "Actual E TM2005 (S)", "Actual N TM2005 (T)", "Actual GL (U)", "Status (Z)"]].concat(TW.map(t => { const k = t[0], x = G[k];
+    if (!x || x.g.e == null) return ["T" + k, st[k].c ? st[k].cDate : "", "", "", "", st[k].c ? "PEGGED – NO GNSS FILE" : "NOT PEGGED"];
+    const q = GNSS.qc(x.g, BY[k], LEGD[BY[k].type]); return ["T" + k, x.date, x.g.e.toFixed(3), x.g.n.toFixed(3), x.g.z.toFixed(3), q.flags.length ? q.flags.join("; ") : "OK"]; }))); });
+$("expLegs").addEventListener("click", () => { const G = gnssByTower(), rows = [["Tower", "Leg", "GL@1", "GL@2", "GL@3", "GL@4", "GL@5", "GL@6", "GL@7", "GL@8", "GL@9", "GL@10"]];
+  TW.forEach(t => ["A", "B", "C", "D"].forEach(L => { const x = G[t[0]], a = x ? (x.g.prof[L] || []) : []; rows.push(["T" + t[0], L].concat(Array.from({length:10}, (_, i) => a[i] ? a[i].z.toFixed(3) : ""))); }));
+  dl("BK220_R07_LegProfiles_G-P_" + todayISO() + ".csv", rows); });
+$("copyFinal").addEventListener("click", async () => { const txt = finalFigures().map(([a, b]) => a + ": " + b).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("supSetStatus").textContent = "Final report figures copied."; } catch (e) { $("supSetStatus").textContent = txt; } });
 $("saveUrl").addEventListener("click", async () => { const u = $("syncUrl").value.trim(); LS.set("url", u); $("urlStatus").textContent = "Testing…";
   try { const j = await api({action:"ping"}, 20000); $("urlStatus").textContent = "Server OK (v" + j.version + ")."; $("urlStatus").className = "status ok"; sync(); }
   catch (e) { $("urlStatus").textContent = "Server not reached: " + e.message; $("urlStatus").className = "status err"; } refreshChip(); });
@@ -743,6 +934,7 @@ $("expReports").addEventListener("click", () => { const rows = [["Date","Day","T
 
 // ---------- boot ----------
 function boot(){
+  I18N.apply(); $("langSel").value = I18N.lang;
   if (!ROLE) { $("nav").hidden = true; $("roleChip").textContent = "Set up"; show("setup"); return; }
   $("nav").hidden = false; $("tabInbox").hidden = !isSup();
   $("roleChip").textContent = isSup() ? "Supervisor" : (myTeam() === 1 ? "Team 1 · Robert" : "Team 2 · Ramadhan");

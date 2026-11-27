@@ -26,7 +26,7 @@ const TOKEN = 'bk220peg-qaF_x9QDZiI_YUprQ8CAaQ';
 const ADMIN_KEY = 'CHANGE_ME';
 const PHOTO_FOLDER = 'BK220 Pegging Photos';
 const DEFAULT_START = '2026-12-02';
-const VERSION = 1;
+const VERSION = 4;
 
 // [tower, AP, type, chainage m] — Tower Schedule R01
 const TOWERS = [[1,"AP02","D+0",70],[2,"AP03","C+3",344],[3,"AP04","B+0",742],[4,"","A+0",836],[5,"","A+0",1518],[6,"","A+12",1617],[7,"AP05","B+0",2307],[8,"","A+0",2486],[9,"","A+0",3022],[10,"","A+0",3251],[11,"","A+0",3374],[12,"","A+3",3512],[13,"","A+6",3867],[14,"AP06","C+0",4160],[15,"","A+12",4514],[16,"","A+0",4736],[17,"AP07","B+0",5210],[18,"","A+12",5480],[19,"","B+0",5877],[20,"","A+3",6319],[21,"AP08","B+3",6712],[22,"","A+3",7292],[23,"","A+6",7539],[24,"","A+0",7901],[25,"","A+9",8213],[26,"","A+3",8445],[27,"","A+0",8820],[28,"","A+0",8927],[29,"","A+0",9329],[30,"","A+12",9799],[31,"AP09","B+0",9936],[32,"","A+6",10529],[33,"","A+0",10604],[34,"","B+0",11062],[35,"","A+0",11651],[36,"","A+0",11732],[37,"","B+0",12378],[38,"","A+6",12483],[39,"","B+12",12979],[40,"","B+9",13572],[41,"","A+0",13656],[42,"AP10","B+0",14192],[43,"","B+6",14515],[44,"","B+0",15108],[45,"","B+12",15434],[46,"AP11","C+0",16009],[47,"","A+3",16093],[48,"","B+6",16469],[49,"","A+0",16935],[50,"","A+0",17029],[51,"","A+0",17419],[52,"AP12","B+0",17651],[53,"","A+0",17855],[54,"","A+3",18137],[55,"","A+3",18521],[56,"","A+6",18980],[57,"","A+3",19307],[58,"","A+0",19564],[59,"","B+0",19816],[60,"","A+3",20003],[61,"","A+12",20572],[62,"","A+0",20833],[63,"","A+0",21157],[64,"","B+6",21587],[65,"","A+0",21987],[66,"AP13","C+3",22173],[67,"","A+3",22588],[68,"","A+12",22941],[69,"","A+9",23344],[70,"","B+12",23740],[71,"","A+6",24283],[72,"AP14","D+3",24412],[73,"","A+0",24977],[74,"","A+0",25185],[75,"AP15","B+0",25464],[76,"","A+0",25785],[77,"","A+0",26216],[78,"","A+9",26332],[79,"","A+0",26833],[80,"","A+12",26999],[81,"","B+0",27484],[82,"","A+3",27807],[83,"","A+6",28157],[84,"","A+12",28521],[85,"","A+6",28912],[86,"","A+12",29116],[87,"","B+3",29643],[88,"","A+6",30091],[89,"","A+0",30201],[90,"AP16","C+12",30387],[91,"","A+12",30458],[92,"","A+12",30691],[93,"","A+6",31187],[94,"","A+0",31516],[95,"","A+3",31704],[96,"AP17","B+0",31981],[97,"","B+0",32521],[98,"","B+0",33133],[99,"","A+0",33305],[100,"","A+0",33821],[101,"","A+0",33986],[102,"AP18","D+3",34495],[103,"","A+0",34782],[104,"","A+12",35242],[105,"","A+6",35370],[106,"","A+0",35818],[107,"","A+0",36202],[108,"","A+12",36508],[109,"","A+6",36874],[110,"","A+3",37233],[111,"","B+0",37496],[112,"","A+12",37725],[113,"","B+0",38288],[114,"","A+0",38546],[115,"","A+0",38720],[116,"","A+0",38893],[117,"","B+9",39387],[118,"AP19","C+6",39657],[119,"","A+0",39936],[120,"","A+3",40177],[121,"","A+0",40702],[122,"","A+0",40954],[123,"","A+0",41501],[124,"","A+3",41792],[125,"","A+9",42008],[126,"AP20","D+12",42229],[127,"","A+0",42804],[128,"","A+3",42951],[129,"","A+3",43280],[130,"","A+3",43573],[131,"","A+0",43969],[132,"","A+9",44132],[133,"","A+0",44746],[134,"","A+6",44893],[135,"","A+6",45351],[136,"","B+12",45785],[137,"","A+0",46011],[138,"","A+3",46269],[139,"","A+6",46645],[140,"","A+9",46911],[141,"","A+0",47344],[142,"","A+6",47695],[143,"","A+0",48031],[144,"","A+6",48154],[145,"","B+9",48538],[146,"AP21","D+12",49048],[147,"AP22","D+12",49165],[148,"","A+12",49643],[149,"","A+6",50052],[150,"","A+0",50212],[151,"","A+3",50371],[152,"","A+6",50842],[153,"","A+0",51174],[154,"","B+0",51366],[155,"","A+3",51715],[156,"","A+3",52085],[157,"","A+6",52418],[158,"","A+3",52757],[159,"","A+9",53253],[160,"","A+0",53443],[161,"","A+6",53896],[162,"","B+3",54216],[163,"","A+0",54498],[164,"","A+3",54716],[165,"","A+6",54994],[166,"","A+0",55438],[167,"","A+0",55783],[168,"","A+3",56179],[169,"AP23","D+0",56413],[170,"","A+0",56603],[171,"AP24","C+0",56796],[172,"","A+0",57095],[173,"AP25","D+0",57269],[174,"AP26","D+0",57416]];
@@ -42,7 +42,10 @@ function doPost(e) {
     const admin = ADMIN_KEY !== 'CHANGE_ME' && d.key === ADMIN_KEY;
     switch (d.action) {
       case 'ping':      return out_({ ok: true, version: VERSION, admin: admin, start: start_(), sheet: admin ? ss_().getUrl() : undefined });
-      case 'config':    return out_({ ok: true, start: start_() });
+      case 'config':    return out_({ ok: true, start: start_(), plan: prop_('PLAN', {}), legDist: prop_('LEGDIST', {}) });
+      case 'setPlan':   if (!admin) return denied_(); return out_(setPlan_(d));
+      case 'setLegDist': if (!admin) return denied_(); PropertiesService.getScriptProperties().setProperty('LEGDIST', JSON.stringify(d.legDist || {})); return out_({ ok: true, legDist: prop_('LEGDIST', {}) });
+      case 'translate': return out_({ ok: true, texts: (d.texts || []).slice(0, 60).map(tr_) });
       case 'setStart':  if (!admin) return denied_(); PropertiesService.getScriptProperties().setProperty('START', String(d.start)); return out_({ ok: true, start: start_() });
       case 'photo':     return out_(savePhoto_(d));
       case 'getPhoto':  return out_(getPhoto_(d.fileId));
@@ -207,4 +210,22 @@ function getPhoto_(id) {
   const f = DriveApp.getFileById(id);
   if (!f.getParents().hasNext() || f.getParents().next().getParents().next().getName() !== PHOTO_FOLDER) return { ok: false, error: 'not a pegging photo' };
   return { ok: true, data: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+
+function prop_(k, def) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k)) || def; } catch (e) { return def; } }
+function setPlan_(d) {
+  let plan = d.clearAll ? {} : prop_('PLAN', {});
+  if (!d.clearAll && d.from) Object.keys(plan).forEach(k => { if (k >= d.from) delete plan[k]; });
+  Object.keys(d.plan || {}).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) plan[k] = d.plan[k]; });
+  PropertiesService.getScriptProperties().setProperty('PLAN', JSON.stringify(plan));
+  return { ok: true, plan: plan };
+}
+/* Team notes may be in French or Kinyarwanda: reports are in English. Cached 6 h. */
+function tr_(t) {
+  t = String(t || '').slice(0, 2000); if (!t.trim()) return t;
+  const c = CacheService.getScriptCache(), key = 'tr_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, t, Utilities.Charset.UTF_8));
+  const hit = c.get(key); if (hit != null) return hit;
+  let out = t; try { out = LanguageApp.translate(t, '', 'en'); } catch (e) {}
+  try { c.put(key, out, 21600); } catch (e) {}
+  return out;
 }
