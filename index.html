@@ -872,7 +872,7 @@ function renderInbox(){
       if (!r) return el("div", {class:"tm"}, p.length || (d > 13 && d <= 15) || d === 0 ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {text:"–"}), rng ? el("span", {class:"tab", text:rng}) : null);
       const ks = Object.keys(r.towers || {}); const c = ks.filter(k => r.towers[k].c).length, l = ks.filter(k => r.towers[k].l).length;
       return el("div", {class:"tm"}, el("span", {class:"pill " + s[0], text:s[1]}),
-        el("span", {class:"tab", text:"Centres " + c + "/" + ks.length + ", alignment " + l + "/" + ks.length + ((r.issues||[]).length ? ", " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")}),
+        el("span", {class:"tab", text: d === 0 ? "Mobilization" + ((r.issues||[]).length ? ", " + r.issues.length + " issue(s)" : "") : "Centres " + c + "/" + ks.length + ", alignment " + l + "/" + ks.length + ((r.issues||[]).length ? ", " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")}),
         el("button", {class:"link", type:"button", text:"Open report", onclick:() => openReport(dt, tm)})); };
     const has = [1,2].some(tm => newest(SRV.reports[docId(dt,tm)], SRV.drafts[docId(dt,tm)], DRAFTS[docId(dt,tm)]));
     hb.append(el("div", {class:"dayrow"}, el("div", {class:"d"}, el("b", {text: d === 0 ? "D0" : d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "Extra"}), el("span", {text:fmtS(dt)}),
