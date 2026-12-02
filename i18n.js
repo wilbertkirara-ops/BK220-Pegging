@@ -67,6 +67,9 @@
     sync_now: ["Sync now", "Synchroniser", "Ohereza ubu"],
     test_save: ["Test & save", "Tester et enregistrer", "Gerageza ubike"],
     day: ["Day", "Jour", "Umunsi"],
+    mobilization: ["Mobilization", "Mobilisation", "Kwitegura"],
+    mob_text: ["Travel to site, rover check on a GCP, briefing. No towers today.", "Déplacement sur site, contrôle du rover sur un GCP, briefing. Pas de pylône aujourd'hui.", "Kujya ku kazi, kugenzura rover kuri GCP, inama. Nta nkingi uyu munsi."],
+    mob_next: ["Pegging starts tomorrow:", "Piquetage demain :", "Gushinga bitangira ejo:"],
     buffer_day: ["Buffer day", "Jour de réserve", "Umunsi w'inyongera"],
     towers_word: ["towers", "pylônes", "inkingi"],
     cnt_tpl: ["{c} of {n} centres pegged · {l} with both alignment pegs", "{c} centres piquetés sur {n} · {l} avec les deux piquets d'alignement", "Hagati hashinzwe: {c} kuri {n} · {l} zifite imambo yombi y'umurongo"]

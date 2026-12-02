@@ -358,7 +358,7 @@ table.mini td:first-child{width:58%;color:var(--muted)}
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.5.1";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
@@ -387,7 +387,7 @@ const LS = {
   set(k, v){ try { localStorage.setItem("bk220." + k, JSON.stringify(v)); return true; } catch(e) { return false; } }
 };
 let ROLE = LS.get("role", null);          // {r:"t1"|"t2"|"sup", key?}
-let START = LS.get("start", "2026-12-02");
+let START = LS.get("start", "2026-12-04");
 let DRAFTS = LS.get("drafts", {});        // local drafts (this phone) id -> body
 let QUEUE = LS.get("queue", []);          // ids waiting to be sent
 let SRV = LS.get("srv", {drafts:{}, reports:{}, at:null}); // supervisor: server copy
@@ -516,7 +516,9 @@ function renderDayCard(){
   if ((d >= 1 && d <= 13) || (p.length && d <= 15)) { title = (d <= 13 ? tr("day") + " " + d : tr("buffer_day")) + " · " + fmtS(cur.date);
     line1 = p.length ? tr("planned") + ": T" + p[0] + (p.length > 1 ? "–T" + p[p.length-1] : "") + " · " + p.length + " " + tr("towers_word") + (isReplanned(d) ? " (" + tr("replanned") + ")" : "") : "–";
     line2 = tr("night_stop") + ": " + NIGHT(Math.min(d, 13)); }
-  else if (d > 13 && d <= 15) { title = "Buffer day · " + fmtD(cur.date); line1 = "Rain, refused access, re-checks. Add the towers worked below."; }
+  else if (d === 0) { const n = plan(1, cur.team); title = tr("mobilization") + " · " + fmtS(cur.date);
+    line1 = tr("mob_text"); line2 = tr("mob_next") + (n.length ? " T" + n[0] + "–T" + n[n.length-1] : "") + " · " + tr("night_stop") + ": Karongi"; }
+  else if (d > 13 && d <= 15) { title = "Buffer day · " + fmtS(cur.date); line1 = "Rain, refused access, re-checks. Add the towers worked below."; }
   else { title = fmtD(cur.date); line1 = "Outside the program (Day 1 = " + fmtD(START) + "). Add any towers worked below."; }
   card.append(el("div", null, el("div", {class:"dn", text:title}), el("div", {class:"pl", text:line1}), line2 ? el("div", {class:"pl", text:line2}) : null), pill);
   if (form) { const ks = Object.keys(form.towers || {}), c = ks.filter(k => form.towers[k].c).length, l = ks.filter(k => form.towers[k].l).length;
@@ -997,7 +999,7 @@ $("syncNow").addEventListener("click", sync);
 $("saveStart").addEventListener("click", async () => { const v = $("fProgStart").value; if (!v) return;
   try { const j = await api({action:"setStart", start:v}); START = j.start; LS.set("start", START); onStartChange(); $("supSetStatus").textContent = "Day 1 set to " + fmtD(START) + " for all phones."; }
   catch (e) { $("supSetStatus").textContent = "Not saved: " + e.message; } });
-function onStartChange(){ if (!dirty && form) { cur.date = dayOf(todayISO()) < 1 ? START : todayISO(); $("fDate").value = cur.date; loadForm(); } }
+function onStartChange(){ if (!dirty && form) { cur.date = dayOf(todayISO()) < 0 ? START : todayISO(); $("fDate").value = cur.date; loadForm(); } }
 const csvQ = v => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function dl(name, rows){ const blob = new Blob(["﻿" + rows.map(r => r.map(csvQ).join(",")).join("\r\n")], {type:"text/csv"}); const a = el("a", {href:URL.createObjectURL(blob), download:name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 $("expTowers").addEventListener("click", () => { const st = towerStatus();
@@ -1015,7 +1017,7 @@ function boot(){
   if (!ROLE) { $("nav").hidden = true; $("roleChip").textContent = "Set up"; show("setup"); return; }
   $("nav").hidden = false; $("tabInbox").hidden = !isSup();
   $("roleChip").textContent = isSup() ? "Supervisor" : (myTeam() === 1 ? "T1 · Robert" : "T2 · Ramadhan");
-  cur.team = isSup() ? 1 : myTeam(); cur.date = todayISO(); if (dayOf(cur.date) < 1) cur.date = START; $("fDate").value = cur.date;
+  cur.team = isSup() ? 1 : myTeam(); cur.date = todayISO(); if (dayOf(cur.date) < 0) cur.date = START;   // day 0 = mobilization, shown as such $("fDate").value = cur.date;
   loadForm(); show(isSup() ? "inbox" : "report"); refreshChip(); sync();
 }
 $("roleChip").addEventListener("click", () => { if (ROLE) show("settings"); });
