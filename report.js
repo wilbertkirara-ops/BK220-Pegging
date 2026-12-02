@@ -39,7 +39,8 @@
     const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
     const reps = o.reports.slice().sort((a, b) => a.team - b.team);
     const allSub = reps.every(r => r.status === "submitted");
-    const ref = "DPR-PEG-" + (o.day >= 1 && o.day <= 13 ? "D" + String(o.day).padStart(2, "0") : o.date.replace(/-/g, "")) + (reps.length === 1 ? "-T" + reps[0].team : "");
+    const mob = o.day === 0;   // mobilization day before Day 1: no towers, no GNSS check
+    const ref = "DPR-PEG-" + (o.day >= 0 && o.day <= 13 ? "D" + String(o.day).padStart(2, "0") : o.date.replace(/-/g, "")) + (reps.length === 1 ? "-T" + reps[0].team : "");
     const title = reps.length === 1 ? "DAILY TOWER PEGGING REPORT – " + TEAMS[reps[0].team].name.toUpperCase() : "DAILY TOWER PEGGING REPORT";
     let y;
 
@@ -75,7 +76,7 @@
     doc.setFont("helvetica", "bold"); doc.setFontSize(9); const sw = doc.getTextWidth(stamp) + 8;
     doc.roundedRect(W - M - sw, y - 1, sw, 7, 1.2, 1.2, "S"); doc.text(stamp, W - M - sw / 2, y + 3.6, { align: "center" });
     doc.setTextColor(...NAVY); doc.setFontSize(11);
-    doc.text(fmtDate(o.date) + (o.day >= 1 && o.day <= 13 ? "  ·  Program day " + o.day + " of 13" : o.day > 13 && o.day <= 15 ? "  ·  Buffer day" : ""), M, y + 4);
+    doc.text(fmtDate(o.date) + (mob ? "  ·  Mobilization day (Day 0)" : o.day >= 1 && o.day <= 13 ? "  ·  Program day " + o.day + " of 13" : o.day > 13 && o.day <= 15 ? "  ·  Buffer day" : ""), M, y + 4);
     y += 11;
 
     const section = (n, t) => { if (y > H - 30) { doc.addPage(); y = 16; } doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...NAVY); doc.text(n + ". " + t.toUpperCase(), M, y); doc.setDrawColor(...NAVY); doc.setLineWidth(0.4); doc.line(M, y + 1.3, W - M, y + 1.3); y += 4; };
@@ -86,6 +87,7 @@
     const cols = reps.map(r => TEAMS[r.team].name + " · " + TEAMS[r.team].lead);
     const rowsG = [
       ["Team leader", ...reps.map(r => TEAMS[r.team].lead)],
+      mob ? ["Activity", ...reps.map(() => "Mobilization: travel to site, rover check on a GCP, team briefing. No pegging." + (o.nextTowers ? " Day 1: " + o.nextTowers : ""))] :
       ["Towers planned", ...reps.map(r => { const ks = Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b); return ks.length ? "T" + ks[0] + " – T" + ks[ks.length - 1] + " (" + ks.length + ")" : "–"; })],
       ["Crew on site", ...reps.map(r => r.data.crew ? r.data.crew + " persons" : "–")],
       ["Time on site", ...reps.map(r => (r.data.start || "–") + " to " + (r.data.end || "–") + dur(r.data.start, r.data.end))],
@@ -105,6 +107,8 @@
     });
     y = doc.lastAutoTable.finalY + 6;
 
+    const one = reps.length === 1, off = one ? 1 : 0;
+    if (!mob) {
     // ---------- 2. summary ----------
     sec2("Summary of the day");
     let plan = 0, cen = 0, leg = 0, iss = 0;
@@ -145,7 +149,6 @@
     const body = [];
     reps.forEach(r => Object.keys(r.data.towers || {}).map(Number).sort((a, b) => a - b).forEach(k => { const t = o.BY[k], v = r.data.towers[k]; if (!t) return;
       body.push([reps.length > 1 ? "T" + r.team : "", "T" + k, t.ap || "", t.type, sp(t.e), sp(t.n), t.z.toFixed(2), (t.ch / 1000).toFixed(3), t.steep ? "Yes" : "", v.c ? "Done" : "Not done", v.l ? "Done" : "Not done", clean(v.n)]); }));
-    const one = reps.length === 1, off = one ? 1 : 0;
     const HEADT = ["Team", "Tower", "AP", "Type", "E (m)", "N (m)", "GL (m)", "Ch. (km)", "Steep", "Centre", "Alignment", "Note"];
     const CS = [{ cellWidth: 10, halign: "center" }, { cellWidth: 11, fontStyle: "bold" }, { cellWidth: 10 }, { cellWidth: 10 }, { cellWidth: 19, halign: "right" }, { cellWidth: 21, halign: "right" },
       { cellWidth: 13, halign: "right" }, { cellWidth: 13, halign: "right" }, { cellWidth: 10, halign: "center" }, { cellWidth: 14, halign: "center" }, { cellWidth: 15, halign: "center" }, {}];
@@ -189,6 +192,7 @@
       : "No GNSS file was imported for this day: positions are reported by the teams and are not yet verified against the design.";
     doc.text(qn, M, y + 2.5, { maxWidth: CW });
     y += 5 + doc.splitTextToSize(qn, CW).length * 3.0;
+    }
 
     // ---------- issues ----------
     sec2("Issues and actions required");

@@ -358,7 +358,7 @@ table.mini td:first-child{width:58%;color:var(--muted)}
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.5.2";
+const APP_VERSION = "2.5.3";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
@@ -792,7 +792,8 @@ async function buildPdf(date, list){
         if (d) photos.push(Object.assign(d, {caption:"T" + k + (BY[k].ap ? " · " + BY[k].ap : "") + tm + (pd != null ? " · taken " + Math.round(pd) + " m from design" : "") + (v.c ? "" : " · centre not pegged"), far: pd != null && pd > 30})); else miss++; }
       for (const p of (r.data.photos || [])) { n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(p); if (d) photos.push(Object.assign(d, {caption:(p.cap || "General view") + tm})); else miss++; }
     }
-    const out = window.BKReport.build({reports:list, date, day:dayOf(date), night:NIGHT(Math.min(dayOf(date), 13)), BY, TW, progress:st, logos, photos, legDist:LEGD});
+    const nx = [1, 2].map(tm => plan(1, tm)).filter(p => p.length).map(p => "T" + p[0] + "–T" + p[p.length-1]).join(", ");
+    const out = window.BKReport.build({reports:list, date, day:dayOf(date), nextTowers: dayOf(date) === 0 ? nx + " on " + fmtD(START) : "", night:NIGHT(Math.min(dayOf(date), 13)), BY, TW, progress:st, logos, photos, legDist:LEGD});
     return Object.assign(out, {miss});
   } finally { busy(false); }
 }
@@ -863,18 +864,18 @@ function renderInbox(){
   const wb = $("weekBtns"); wb.replaceChildren();
   weeks().forEach(w => wb.append(el("button", {class:"btn", type:"button", text:"Week " + w.n + " PDF (" + fmtD(w.from).slice(5, 10) + " – " + fmtD(w.to).slice(5, 10) + ")", onclick:() => weekPdf(w)})));
   const hb = $("inboxBody"); hb.replaceChildren();
-  const dates = new Set(); for (let d = 1; d <= 15; d++) dates.add(addDays(START, d-1));
+  const dates = new Set(); for (let d = 0; d <= 15; d++) dates.add(addDays(START, d-1));
   [SRV.drafts, SRV.reports, DRAFTS].forEach(o => Object.values(o).forEach(r => r.date && dates.add(r.date)));
   [...dates].sort().forEach(dt => { const d = dayOf(dt);
     const cell = tm => { const id = docId(dt, tm), s = stateOf(id), r = newest(SRV.reports[id], SRV.drafts[id], DRAFTS[id]), p = plan(d, tm);
       const rng = p.length ? "T" + p[0] + "–T" + p[p.length-1] : "";
-      if (!r) return el("div", {class:"tm"}, p.length || (d > 13 && d <= 15) ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {text:"–"}), rng ? el("span", {class:"tab", text:rng}) : null);
+      if (!r) return el("div", {class:"tm"}, p.length || (d > 13 && d <= 15) || d === 0 ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {text:"–"}), rng ? el("span", {class:"tab", text:rng}) : null);
       const ks = Object.keys(r.towers || {}); const c = ks.filter(k => r.towers[k].c).length, l = ks.filter(k => r.towers[k].l).length;
       return el("div", {class:"tm"}, el("span", {class:"pill " + s[0], text:s[1]}),
         el("span", {class:"tab", text:"Centres " + c + "/" + ks.length + ", alignment " + l + "/" + ks.length + ((r.issues||[]).length ? ", " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")}),
         el("button", {class:"link", type:"button", text:"Open report", onclick:() => openReport(dt, tm)})); };
     const has = [1,2].some(tm => newest(SRV.reports[docId(dt,tm)], SRV.drafts[docId(dt,tm)], DRAFTS[docId(dt,tm)]));
-    hb.append(el("div", {class:"dayrow"}, el("div", {class:"d"}, el("b", {text: d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "Extra"}), el("span", {text:fmtS(dt)}),
+    hb.append(el("div", {class:"dayrow"}, el("div", {class:"d"}, el("b", {text: d === 0 ? "D0" : d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "Extra"}), el("span", {text:fmtS(dt)}),
       has ? el("div", null, el("button", {class:"btn sm", type:"button", style:"margin-top:8px;white-space:nowrap", text:"Day PDF", onclick:() => dayPdf(dt)})) : null), cell(1), cell(2)));
   });
   const ib = $("issBody"); ib.replaceChildren(); let any = false;
