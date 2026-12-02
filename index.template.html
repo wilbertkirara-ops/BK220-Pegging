@@ -358,7 +358,7 @@ table.mini td:first-child{width:58%;color:var(--muted)}
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.5.1";
+const APP_VERSION = "2.5.2";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
@@ -1017,7 +1017,7 @@ function boot(){
   if (!ROLE) { $("nav").hidden = true; $("roleChip").textContent = "Set up"; show("setup"); return; }
   $("nav").hidden = false; $("tabInbox").hidden = !isSup();
   $("roleChip").textContent = isSup() ? "Supervisor" : (myTeam() === 1 ? "T1 · Robert" : "T2 · Ramadhan");
-  cur.team = isSup() ? 1 : myTeam(); cur.date = todayISO(); if (dayOf(cur.date) < 0) cur.date = START;   // day 0 = mobilization, shown as such $("fDate").value = cur.date;
+  cur.team = isSup() ? 1 : myTeam(); cur.date = todayISO(); if (dayOf(cur.date) < 0) cur.date = START; $("fDate").value = cur.date;   // day 0 = mobilization, shown as such
   loadForm(); show(isSup() ? "inbox" : "report"); refreshChip(); sync();
 }
 $("roleChip").addEventListener("click", () => { if (ROLE) show("settings"); });
