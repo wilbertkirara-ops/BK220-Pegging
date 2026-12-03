@@ -16,7 +16,7 @@ Surveyed & Designed by: Wilbert KIRARA & Sami Boukhris.
 - Not-submitted reports carry a DRAFT watermark; submitted ones show the submission date.
 
 ## Weekly report PDF (supervisor)
-- *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–13 + 2 buffer days). Built only from submitted daily reports.
+- *To review* → *Week 1 PDF* (program days 1–7) or *Week 2 PDF* (days 8–14 + 2 buffer days). Built only from submitted daily reports.
 - Contents: week summary and variance vs program, forecast end, planned vs actual chart, daily progress (missing reports flagged), towers pegged with TM 2005 coordinates, outstanding towers with reason, issues register, up to 3 tower photos per day alternating the two teams, issued electronically by the supervisor (no signatures).
 
 ## Field quality control (v2)

@@ -290,7 +290,7 @@ table.mini td:first-child{width:58%;color:var(--muted)}
       <div class="dayhead" style="margin-top:12px"><span>Day</span><span>Team 1 · Robert</span><span>Team 2 · Ramadhan</span></div>
       <div class="days" id="inboxBody"></div>
       <h3>Weekly reports</h3>
-      <p class="muted" style="margin:0 0 8px;font-size:13px">Built from submitted daily reports only. Week 1 = program days 1–7, week 2 = days 8–13 plus the 2 buffer days.</p>
+      <p class="muted" style="margin:0 0 8px;font-size:13px">Built from submitted daily reports only. Week 1 = program days 1–7, week 2 = days 8–14 plus the 2 buffer days.</p>
       <div class="row" id="weekBtns"></div>
       <h3>Issues in submitted reports</h3>
       <div class="tbl"><table class="list"><thead><tr><th>Date</th><th>Team</th><th>Tower</th><th>Type</th><th>Description</th></tr></thead><tbody id="issBody"></tbody></table></div>
@@ -358,7 +358,7 @@ table.mini td:first-child{width:58%;color:var(--muted)}
 <script src="./i18n.js"></script>
 <script>
 "use strict";
-const APP_VERSION = "2.5.3";
+const APP_VERSION = "2.6.0";
 const SYNC_URL_DEFAULT = "__SYNC_URL__";
 const SYNC_TOKEN = "bk220peg-qaF_x9QDZiI_YUprQ8CAaQ";
 const TW = __TOWERS__;
@@ -367,7 +367,9 @@ const BY = {}; TW.forEach(t => BY[t[0]] = {k:t[0], ap:t[1], type:t[2], ch:t[3], 
 for (let k = 1; k <= 174; k++) { const t = BY[k], a = BY[k - 1], b = BY[k + 1], br = (p, q) => (Math.atan2(q.e - p.e, q.n - p.n) * 180 / Math.PI + 360) % 360;
   t.fb = b ? br(t, b) : (br(a, t)); t.bb = a ? br(t, a) : (br(t, b) + 180) % 360; }
 const QC = (gq, t) => GNSS.qc(gq, t);
-const NIGHT = d => d<=4 ? "Karongi" : d<=10 ? "Buhanda" : d<=12 ? "Ruhango" : "Kigali (return)";
+// Program R11: Day 1 and Day 2 Team 1 only (7 towers a day), then two teams (14 a day) to T174 on Day 14; 2 buffer days.
+const ND = 14, NB = 2, NT = ND + NB;
+const NIGHT = d => d<=5 ? "Karongi" : d<=11 ? "Buhanda" : d<=13 ? "Ruhango" : "Kigali (return)";
 const TEAM = {1:"Team 1 · Robert", 2:"Team 2 · Ramadhan"};
 const ISS = ["Landowner refusal","No access / track","Obstacle at centre","Weather","GNSS / instrument","Vehicle","Security","Design query","Other"];
 const $ = id => document.getElementById(id);
@@ -402,14 +404,16 @@ const IDB = (() => { let p; const open = () => p || (p = new Promise((res, rej) 
   return { put:(k,v) => tx("readwrite", s => s.put(v,k)), get:k => tx("readonly", s => s.get(k)), del:k => tx("readwrite", s => s.delete(k)) }; })();
 
 // ---------- program ----------
-function basePlan(d, team){ if (d < 1 || d > 13) return []; if (d === 13) return team === 1 ? [169,170,171,172,173,174] : []; const b = 14*(d-1); return (team === 1 ? [1,2,3,4,5,6,7] : [8,9,10,11,12,13,14]).map(i => b+i); }
+function basePlan(d, team){ if (d < 1 || d > ND) return [];
+  if (d <= 2) return team === 1 ? [1,2,3,4,5,6,7].map(i => 7*(d-1) + i) : [];
+  const b = 14 + 14*(d-3); return (team === 1 ? [1,2,3,4,5,6,7] : [8,9,10,11,12,13,14]).map(i => b+i).filter(k => k <= 174); }
 let PLANOV = LS.get("planov", {});   // re-plan from the supervisor: {date: {1:[..], 2:[..]}}
 let LEGD = LS.get("legd", {});       // centre-to-leg distance per tower type (m)
 function plan(d, team){ const ov = PLANOV[addDays(START, d-1)]; if (ov) return (ov[team] || []).slice(); return basePlan(d, team); }
 const isReplanned = d => !!PLANOV[addDays(START, d-1)];
 const dayOf = date => diffDays(date, START) + 1;
 let PLAN_DAY = {};
-function rebuildPlanDay(){ PLAN_DAY = {}; for (let d=1; d<=15; d++) [1,2].forEach(t => plan(d,t).forEach(k => PLAN_DAY[k] = {d, t})); }
+function rebuildPlanDay(){ PLAN_DAY = {}; for (let d=1; d<=NT; d++) [1,2].forEach(t => plan(d,t).forEach(k => PLAN_DAY[k] = {d, t})); }
 rebuildPlanDay();
 const docId = (date, team) => date + "_T" + team;
 
@@ -513,12 +517,12 @@ function renderDayCard(){
   const d = dayOf(cur.date), card = $("dayCard"); card.replaceChildren(); const p = plan(d, cur.team);
   const st = stateOf(docId(cur.date, cur.team)), pill = el("span", {class:"pill " + st[0], text:st[1]});
   let title, line1, line2 = null;
-  if ((d >= 1 && d <= 13) || (p.length && d <= 15)) { title = (d <= 13 ? tr("day") + " " + d : tr("buffer_day")) + " · " + fmtS(cur.date);
-    line1 = p.length ? tr("planned") + ": T" + p[0] + (p.length > 1 ? "–T" + p[p.length-1] : "") + " · " + p.length + " " + tr("towers_word") + (isReplanned(d) ? " (" + tr("replanned") + ")" : "") : "–";
-    line2 = tr("night_stop") + ": " + NIGHT(Math.min(d, 13)); }
+  if ((d >= 1 && d <= ND) || (p.length && d <= NT)) { title = (d <= ND ? tr("day") + " " + d : tr("buffer_day")) + " · " + fmtS(cur.date);
+    line1 = p.length ? tr("planned") + ": T" + p[0] + (p.length > 1 ? "–T" + p[p.length-1] : "") + " · " + p.length + " " + tr("towers_word") + (isReplanned(d) ? " (" + tr("replanned") + ")" : "") : (d <= 2 && cur.team === 2 ? tr("t2_off") : tr("no_plan"));
+    line2 = tr("night_stop") + ": " + NIGHT(Math.min(d, ND)); }
   else if (d === 0) { const n = plan(1, cur.team); title = tr("mobilization") + " · " + fmtS(cur.date);
     line1 = tr("mob_text"); line2 = tr("mob_next") + (n.length ? " T" + n[0] + "–T" + n[n.length-1] : "") + " · " + tr("night_stop") + ": Karongi"; }
-  else if (d > 13 && d <= 15) { title = "Buffer day · " + fmtS(cur.date); line1 = "Rain, refused access, re-checks. Add the towers worked below."; }
+  else if (d > ND && d <= NT) { title = "Buffer day · " + fmtS(cur.date); line1 = "Rain, refused access, re-checks. Add the towers worked below."; }
   else { title = fmtD(cur.date); line1 = "Outside the program (Day 1 = " + fmtD(START) + "). Add any towers worked below."; }
   card.append(el("div", null, el("div", {class:"dn", text:title}), el("div", {class:"pl", text:line1}), line2 ? el("div", {class:"pl", text:line2}) : null), pill);
   if (form) { const ks = Object.keys(form.towers || {}), c = ks.filter(k => form.towers[k].c).length, l = ks.filter(k => form.towers[k].l).length;
@@ -651,7 +655,7 @@ $("delRep").addEventListener("click", async () => {
 $("shareWa").addEventListener("click", async () => {
   const f = form, d = dayOf(cur.date), ks = Object.keys(f.towers).map(Number).sort((a,b)=>a-b);
   const c = ks.filter(k => f.towers[k].c), l = ks.filter(k => f.towers[k].l), miss = ks.filter(k => !f.towers[k].c);
-  const lines = ["*BK220 Pegging – " + (d>=1&&d<=13 ? "D" + d + " " : "") + fmtD(cur.date) + "*", TEAM[cur.team].replace("·","-"),
+  const lines = ["*BK220 Pegging – " + (d>=1&&d<=ND ? "D" + d + " " : "") + fmtD(cur.date) + "*", TEAM[cur.team].replace("·","-"),
     "Centres pegged: " + c.length + "/" + ks.length + (c.length ? " (T" + c.join(", T") + ")" : ""), "Alignment pegs: " + l.length + "/" + ks.length];
   if (miss.length) lines.push("Not done: T" + miss.join(", T"));
   (f.issues||[]).forEach(i => lines.push("Issue – " + i.cat + (i.tower ? " T" + i.tower : "") + (i.text ? ": " + i.text : "")));
@@ -793,7 +797,7 @@ async function buildPdf(date, list){
       for (const p of (r.data.photos || [])) { n++; busy(true, "Adding photo " + n + "…"); const d = await photoData(p); if (d) photos.push(Object.assign(d, {caption:(p.cap || "General view") + tm})); else miss++; }
     }
     const nx = [1, 2].map(tm => plan(1, tm)).filter(p => p.length).map(p => "T" + p[0] + "–T" + p[p.length-1]).join(", ");
-    const out = window.BKReport.build({reports:list, date, day:dayOf(date), nextTowers: dayOf(date) === 0 ? nx + " on " + fmtD(START) : "", night:NIGHT(Math.min(dayOf(date), 13)), BY, TW, progress:st, logos, photos, legDist:LEGD});
+    const out = window.BKReport.build({reports:list, date, day:dayOf(date), nextTowers: dayOf(date) === 0 ? nx + " on " + fmtD(START) : "", night:NIGHT(Math.min(dayOf(date), ND)), nd:ND, BY, TW, progress:st, logos, photos, legDist:LEGD});
     return Object.assign(out, {miss});
   } finally { busy(false); }
 }
@@ -839,7 +843,7 @@ async function weekPdf(w){
     }
     busy(true, "Translating notes to English…");
     reports = await Promise.all(reports.map(r => r.date >= w.from && r.date <= w.to ? englishCopy(r) : r));
-    const out = window.BKReport.buildWeekly({week:w.n, from:w.from, to:w.to, start:START, reports, BY, TW, plan, basePlan, logos, photos, asOf:todayISO(), legDist:LEGD});
+    const out = window.BKReport.buildWeekly({week:w.n, from:w.from, to:w.to, start:START, nd:ND, reports, BY, TW, plan, basePlan, logos, photos, asOf:todayISO(), legDist:LEGD});
     busy(false);
     const how = await sharePdf(out);
     alert0(how === "shared" ? "Weekly PDF shared." : how === "downloaded" ? "Weekly PDF saved in Downloads: " + out.name : "Sharing cancelled.");
@@ -858,24 +862,24 @@ $("pdfBtn").addEventListener("click", async () => {
 // ---------- inbox (supervisor) ----------
 $("refresh").addEventListener("click", sync);
 function openReport(dt, tm){ if (dirty) saveLocal(true); cur.date = dt; cur.team = tm; $("fDate").value = dt; document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.t === tm ? "true" : "false")); loadForm(); show("report"); }
-function weeks(){ return [{n:1, from:START, to:addDays(START, 6)}, {n:2, from:addDays(START, 7), to:addDays(START, 14)}]; }
+function weeks(){ return [{n:1, from:START, to:addDays(START, 6)}, {n:2, from:addDays(START, 7), to:addDays(START, NT-1)}]; }
 function renderInbox(){
   const miss = missingNow(); $("missAlert").hidden = !miss.length; if (miss.length) $("missAlert").textContent = "After 19:00: no report yet today from " + miss.join(" and ") + ". Call the team leader.";
   const wb = $("weekBtns"); wb.replaceChildren();
   weeks().forEach(w => wb.append(el("button", {class:"btn", type:"button", text:"Week " + w.n + " PDF (" + fmtD(w.from).slice(5, 10) + " – " + fmtD(w.to).slice(5, 10) + ")", onclick:() => weekPdf(w)})));
   const hb = $("inboxBody"); hb.replaceChildren();
-  const dates = new Set(); for (let d = 0; d <= 15; d++) dates.add(addDays(START, d-1));
+  const dates = new Set(); for (let d = 0; d <= NT; d++) dates.add(addDays(START, d-1));
   [SRV.drafts, SRV.reports, DRAFTS].forEach(o => Object.values(o).forEach(r => r.date && dates.add(r.date)));
   [...dates].sort().forEach(dt => { const d = dayOf(dt);
     const cell = tm => { const id = docId(dt, tm), s = stateOf(id), r = newest(SRV.reports[id], SRV.drafts[id], DRAFTS[id]), p = plan(d, tm);
       const rng = p.length ? "T" + p[0] + "–T" + p[p.length-1] : "";
-      if (!r) return el("div", {class:"tm"}, p.length || (d > 13 && d <= 15) || d === 0 ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {text:"–"}), rng ? el("span", {class:"tab", text:rng}) : null);
+      if (!r) return el("div", {class:"tm"}, p.length || (d > ND && d <= NT) || d === 0 ? el("span", {class:"pill mi", text: dt > todayISO() ? "Planned" : "Missing"}) : el("span", {text:"–"}), rng ? el("span", {class:"tab", text:rng}) : null);
       const ks = Object.keys(r.towers || {}); const c = ks.filter(k => r.towers[k].c).length, l = ks.filter(k => r.towers[k].l).length;
       return el("div", {class:"tm"}, el("span", {class:"pill " + s[0], text:s[1]}),
         el("span", {class:"tab", text: d === 0 ? "Mobilization" + ((r.issues||[]).length ? ", " + r.issues.length + " issue(s)" : "") : "Centres " + c + "/" + ks.length + ", alignment " + l + "/" + ks.length + ((r.issues||[]).length ? ", " + r.issues.length + " issue" + (r.issues.length>1?"s":"") : "")}),
         el("button", {class:"link", type:"button", text:"Open report", onclick:() => openReport(dt, tm)})); };
     const has = [1,2].some(tm => newest(SRV.reports[docId(dt,tm)], SRV.drafts[docId(dt,tm)], DRAFTS[docId(dt,tm)]));
-    hb.append(el("div", {class:"dayrow"}, el("div", {class:"d"}, el("b", {text: d === 0 ? "D0" : d>=1 && d<=13 ? "D" + d : d>13 && d<=15 ? "Buffer" : "Extra"}), el("span", {text:fmtS(dt)}),
+    hb.append(el("div", {class:"dayrow"}, el("div", {class:"d"}, el("b", {text: d === 0 ? "D0" : d>=1 && d<=ND ? "D" + d : d>ND && d<=NT ? "Buffer" : "Extra"}), el("span", {text:fmtS(dt)}),
       has ? el("div", null, el("button", {class:"btn sm", type:"button", style:"margin-top:8px;white-space:nowrap", text:"Day PDF", onclick:() => dayPdf(dt)})) : null), cell(1), cell(2)));
   });
   const ib = $("issBody"); ib.replaceChildren(); let any = false;
@@ -895,15 +899,15 @@ function towerStatus(){
 function renderProgress(){
   const st = towerStatus(), t = todayISO(), d = dayOf(t);
   const nc = Object.values(st).filter(s => s.c).length, nl = Object.values(st).filter(s => s.l).length;
-  let planned = 0; for (let i = 1; i <= Math.min(d, 13); i++) planned += basePlan(i, 1).length + basePlan(i, 2).length;   // original program
+  let planned = 0; for (let i = 1; i <= Math.min(d, ND); i++) planned += basePlan(i, 1).length + basePlan(i, 2).length;   // original program
   const kpi = (l, v, s, f) => el("div", {class:"kpi"}, el("div", {class:"l", text:l}), el("div", {class:"v", text:v}), el("div", {class:"s", text:s}), f != null ? el("div", {class:"meter"}, el("i", {style:"width:" + Math.round(f*100) + "%"})) : null);
   $("kpis").replaceChildren(kpi("Centres pegged", nc + " / 174", planned ? "Planned to date: " + planned : "Starts " + fmtD(START), nc/174),
     kpi("Alignment pegs done", nl + " / 174", "2 per tower, towards the previous and the next tower", nl/174),
-    kpi("Program day", d < 1 ? "–" : d > 13 ? (d <= 15 ? "Buffer" : "Ended") : "D" + d + " / 13", d < 1 ? "In " + (1-d) + " day" + (1-d > 1 ? "s" : "") : fmtD(t), d < 1 ? 0 : Math.min(1, d/13)),
+    kpi("Program day", d < 1 ? "–" : d > ND ? (d <= NT ? "Buffer" : "Ended") : "D" + d + " / " + ND, d < 1 ? "In " + (1-d) + " day" + (1-d > 1 ? "s" : "") : fmtD(t), d < 1 ? 0 : Math.min(1, d/ND)),
     kpi("Last update", PROG.at ? new Date(PROG.at).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"}) : "–", PROG.at ? fmtD(PROG.at.slice(0,10)) : "Not synced yet", null));
   const g = $("tgrid"); g.replaceChildren();
-  const lastDay = plan(15,1).length + plan(15,2).length ? 15 : plan(14,1).length + plan(14,2).length ? 14 : 13;
-  for (let dd = 1; dd <= lastDay; dd++) { const row = el("div", {class:"trow"}, el("div", {class:"lab"}, el("b", {text:(dd <= 13 ? "D" + dd : "B" + (dd - 13)) + (isReplanned(dd) ? "*" : "")}), el("span", {text:fmtD(addDays(START, dd-1)).slice(5, 10)})));
+  let lastDay = ND; for (let dd = NT; dd > ND; dd--) if (plan(dd,1).length + plan(dd,2).length) { lastDay = dd; break; }
+  for (let dd = 1; dd <= lastDay; dd++) { const row = el("div", {class:"trow"}, el("div", {class:"lab"}, el("b", {text:(dd <= ND ? "D" + dd : "B" + (dd - ND)) + (isReplanned(dd) ? "*" : "")}), el("span", {text:fmtD(addDays(START, dd-1)).slice(5, 10)})));
     [1,2].forEach(tm => { const p = plan(dd, tm); for (let i=0; i<7; i++) { const k = p[i]; if (!k) { row.append(el("div", {class:"cell gap", "aria-hidden":"true"})); continue; }
       const s = st[k]; row.append(el("button", {class:"cell" + (s.l ? " l" : s.c ? " c" : "") + (BY[k].steep ? " st" : "") + (selTower === k ? " sel" : ""), type:"button", text:String(k), "aria-label":"Tower " + k, onclick:() => { selTower = k; renderProgress(); }})); } });
     g.append(row); }
@@ -914,7 +918,7 @@ function renderProgress(){
     add("Steep site", tw.steep ? "Yes" : "No"); add("Planned", "D" + p.d + " · " + fmtD(addDays(START, p.d-1)) + " · " + TEAM[p.t]);
     add("Centre", s.c ? "Pegged " + fmtD(s.cDate) + " (" + TEAM[s.team] + ")" : "Not yet"); add("Alignment pegs", s.l ? "Done " + fmtD(s.lDate) : "Not yet"); box.append(dl); }
   // chart
-  const W = 520, H = 210, L = 36, R = 12, T = 14, B = 26, n = 16, x = i => L + (W-L-R) * i / (n-1), y = v => T + (H-T-B) * (1 - v/174), ns = "http://www.w3.org/2000/svg";
+  const W = 520, H = 210, L = 36, R = 12, T = 14, B = 26, n = NT + 1, x = i => L + (W-L-R) * i / (n-1), y = v => T + (H-T-B) * (1 - v/174), ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Cumulative towers planned versus pegged");
   const mk = (tag, a, txt) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   [0, 50, 100, 150, 174].forEach(v => { mk("line", {x1:L, x2:W-R, y1:y(v), y2:y(v), stroke:"var(--line)"}); mk("text", {x:L-6, y:y(v)+4, "text-anchor":"end", "font-size":10, fill:"var(--muted)"}, v); });
@@ -928,7 +932,7 @@ function renderProgress(){
   mk("line", {x1:L+100, x2:L+118, y1:T, y2:T, stroke:"var(--done)", "stroke-width":3}); mk("text", {x:L+124, y:T+4, "font-size":11, fill:"var(--muted)"}, "Centres pegged");
   $("chart").replaceChildren(svg);
   $("replanBox").hidden = !isSup();
-  if (isSup() && !$("rpFrom").value) { $("rpFrom").value = addDays(todayISO() < START ? START : todayISO(), todayISO() < START ? 0 : 1); $("rpTo").value = addDays(START, 12); }
+  if (isSup() && !$("rpFrom").value) { $("rpFrom").value = addDays(todayISO() < START ? START : todayISO(), todayISO() < START ? 0 : 1); $("rpTo").value = addDays(START, ND-1); }
 }
 
 // ---------- re-plan (supervisor) ----------
@@ -1008,7 +1012,7 @@ $("expTowers").addEventListener("click", () => { const st = towerStatus();
     .concat(TW.map(t => { const k = t[0], s = st[k], p = PLAN_DAY[k]; return ["T"+k, t[1], t[2], t[3], t[4].toFixed(3), t[5].toFixed(3), t[6].toFixed(2), t[7] ? "yes" : "no", "D"+p.d, addDays(START,p.d-1), p.t === 1 ? "Robert" : "Ramadhan", s.c ? "yes" : "no", s.cDate || "", s.l ? "yes" : "no", s.lDate || ""]; }))); });
 $("expReports").addEventListener("click", () => { const rows = [["Date","Day","Team","Towers","Centres_pegged","Alignment_pegs","Start","End","Crew","Vehicle_km","Weather","GNSS_check","Witness","Issues","Remarks","Photos"]];
   Object.values(SRV.reports).sort((a,b) => (a.date + a.team) < (b.date + b.team) ? -1 : 1).forEach(r => { const ks = Object.keys(r.towers||{}).map(Number).sort((a,b)=>a-b);
-    rows.push([r.date, r.day >= 1 && r.day <= 13 ? "D" + r.day : "", TEAM[r.team], ks.map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].c).map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].l).map(k => "T"+k).join(" "),
+    rows.push([r.date, r.day >= 1 && r.day <= ND ? "D" + r.day : "", TEAM[r.team], ks.map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].c).map(k => "T"+k).join(" "), ks.filter(k => r.towers[k].l).map(k => "T"+k).join(" "),
       r.start, r.end, r.crew, r.km, r.weather, r.gnss, r.witness, (r.issues||[]).map(i => i.cat + (i.tower ? " T"+i.tower : "") + ": " + (i.text||"")).join(" | "), r.remarks, (r.photos||[]).filter(p => p.url).map(p => p.url).join(" ")]); });
   dl("BK220_Pegging_Daily_Reports_" + todayISO() + ".csv", rows); });
 

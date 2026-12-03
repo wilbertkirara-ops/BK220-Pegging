@@ -67,6 +67,8 @@
     sync_now: ["Sync now", "Synchroniser", "Ohereza ubu"],
     test_save: ["Test & save", "Tester et enregistrer", "Gerageza ubike"],
     day: ["Day", "Jour", "Umunsi"],
+    no_plan: ["No towers planned for this team today. Add any tower worked below.", "Aucun pylône prévu pour cette équipe aujourd'hui. Ajoutez ci-dessous les pylônes faits.", "Nta nkingi iteganyijwe kuri iri tsinda uyu munsi. Ongeraho izakozwe hepfo."],
+    t2_off: ["No towers for Team 2 today: Team 1 works alone on Day 1 and Day 2.", "Pas de pylône pour l'équipe 2 aujourd'hui : l'équipe 1 travaille seule les jours 1 et 2.", "Nta nkingi ku itsinda rya 2 uyu munsi: itsinda rya 1 rikora ryonyine ku munsi wa 1 n'uwa 2."],
     mobilization: ["Mobilization", "Mobilisation", "Kwitegura"],
     mob_text: ["Travel to site, rover check on a GCP, briefing. No towers today.", "Déplacement sur site, contrôle du rover sur un GCP, briefing. Pas de pylône aujourd'hui.", "Kujya ku kazi, kugenzura rover kuri GCP, inama. Nta nkingi uyu munsi."],
     mob_next: ["Pegging starts tomorrow:", "Piquetage demain :", "Gushinga bitangira ejo:"],

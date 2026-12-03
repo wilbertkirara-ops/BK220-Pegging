@@ -39,8 +39,8 @@
     const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
     const reps = o.reports.slice().sort((a, b) => a.team - b.team);
     const allSub = reps.every(r => r.status === "submitted");
-    const mob = o.day === 0;   // mobilization day before Day 1: no towers, no GNSS check
-    const ref = "DPR-PEG-" + (o.day >= 0 && o.day <= 13 ? "D" + String(o.day).padStart(2, "0") : o.date.replace(/-/g, "")) + (reps.length === 1 ? "-T" + reps[0].team : "");
+    const ND = o.nd || 13, mob = o.day === 0;   // mobilization day before Day 1: no towers, no GNSS check
+    const ref = "DPR-PEG-" + (o.day >= 0 && o.day <= ND ? "D" + String(o.day).padStart(2, "0") : o.date.replace(/-/g, "")) + (reps.length === 1 ? "-T" + reps[0].team : "");
     const title = reps.length === 1 ? "DAILY TOWER PEGGING REPORT – " + TEAMS[reps[0].team].name.toUpperCase() : "DAILY TOWER PEGGING REPORT";
     let y;
 
@@ -76,7 +76,7 @@
     doc.setFont("helvetica", "bold"); doc.setFontSize(9); const sw = doc.getTextWidth(stamp) + 8;
     doc.roundedRect(W - M - sw, y - 1, sw, 7, 1.2, 1.2, "S"); doc.text(stamp, W - M - sw / 2, y + 3.6, { align: "center" });
     doc.setTextColor(...NAVY); doc.setFontSize(11);
-    doc.text(fmtDate(o.date) + (mob ? "  ·  Mobilization day (Day 0)" : o.day >= 1 && o.day <= 13 ? "  ·  Program day " + o.day + " of 13" : o.day > 13 && o.day <= 15 ? "  ·  Buffer day" : ""), M, y + 4);
+    doc.text(fmtDate(o.date) + (mob ? "  ·  Mobilization day (Day 0)" : o.day >= 1 && o.day <= ND ? "  ·  Program day " + o.day + " of " + ND : o.day > ND && o.day <= ND + 2 ? "  ·  Buffer day" : ""), M, y + 4);
     y += 11;
 
     const section = (n, t) => { if (y > H - 30) { doc.addPage(); y = 16; } doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...NAVY); doc.text(n + ". " + t.toUpperCase(), M, y); doc.setDrawColor(...NAVY); doc.setLineWidth(0.4); doc.line(M, y + 1.3, W - M, y + 1.3); y += 4; };
@@ -268,8 +268,8 @@
     // tower status up to end of week
     const st = {}; for (let k = 1; k <= 174; k++) st[k] = { c: null, l: null, team: null, note: "" };
     reps.forEach(r => Object.entries(r.towers || {}).forEach(([k, v]) => { const s = st[k]; if (!s) return; if (v.c && !s.c) { s.c = r.date; s.team = r.team; } if (v.l && !s.l) s.l = r.date; if (v.n) s.note = clean(v.n); }));
-    const bp = o.basePlan || o.plan; const PLAN = {}; for (let d = 1; d <= 13; d++) [1, 2].forEach(t => bp(d, t).forEach(k => PLAN[k] = { d, t }));   // original program: variance is measured against it
-    const cumPlan = d => Object.values(PLAN).filter(p => p.d <= Math.min(d, 13)).length;
+    const ND = o.nd || 13; const bp = o.basePlan || o.plan; const PLAN = {}; for (let d = 1; d <= ND; d++) [1, 2].forEach(t => bp(d, t).forEach(k => PLAN[k] = { d, t }));   // original program: variance is measured against it
+    const cumPlan = d => Object.values(PLAN).filter(p => p.d <= Math.min(d, ND)).length;
     const cumDone = s => Object.values(st).filter(x => x.c && x.c <= s).length;
     const cumLegs = s => Object.values(st).filter(x => x.l && x.l <= s).length;
     const weekC = Object.values(st).filter(x => x.c && x.c >= o.from && x.c <= o.to).length;
@@ -300,7 +300,7 @@
       headStyles: { fillColor: PALE, textColor: GREY, fontStyle: "bold", fontSize: 6.8 }, head: [["EMPLOYER", "CONSULTANT", "CONTRACTOR", "SURVEY & DESIGN"]], body: [["EDCL / REG", "IBC & CABIRA", "JV SOCOL & SINOHYDRO", "Wilbert KIRARA & Sami Boukhris"]] });
     y = doc.lastAutoTable.finalY + 4;
     doc.setTextColor(...NAVY); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    const per = "Period " + short(o.from) + " – " + short(o.to) + "  ·  program days " + Math.max(1, d1) + "–" + d2 + (d2 > 13 ? " (incl. buffer)" : "");
+    const per = "Period " + short(o.from) + " – " + short(o.to) + "  ·  program days " + Math.max(1, d1) + "–" + d2 + (d2 > ND ? " (incl. buffer)" : "");
     doc.text(per, M, y + 4);
     const stamp = o.asOf < o.to ? "STATUS AT " + dd(o.asOf) : "WEEK COMPLETE"; doc.setFontSize(9); const sw = doc.getTextWidth(stamp) + 8;
     doc.setDrawColor(...(o.asOf < o.to ? PEG : DONE)); doc.setTextColor(...(o.asOf < o.to ? PEG : DONE)); doc.setLineWidth(0.6); doc.roundedRect(W - M - sw, y - 1, sw, 7, 1.2, 1.2, "S"); doc.text(stamp, W - M - sw / 2, y + 3.6, { align: "center" });
@@ -319,7 +319,7 @@
     doc.autoTable({ startY: y, margin: { left: M, right: M }, theme: "grid", styles: Object.assign({}, TS, { fontSize: 8 }), columnStyles: { 0: { cellWidth: 70, fontStyle: "bold", fillColor: PALE } },
       body: [["Cumulative centres pegged at " + dd(asOf), doneEnd + " / 174 (" + Math.round(doneEnd / 1.74) + " %)"], ["Cumulative alignment pegs", cumLegs(asOf) + " / 174"],
         ["Planned to date (program)", planEnd + " / 174"], ["Variance vs program", (varc >= 0 ? "+" : "") + varc + " tower" + (Math.abs(varc) === 1 ? "" : "s") + (varc >= 0 ? " (on or ahead of program)" : " (behind program)")],
-        ["Forecast end of pegging", varc >= 0 ? "On program: " + dd(addD(o.start, 12)) : "About " + Math.ceil(-varc / 14) + " day(s) after " + dd(addD(o.start, 12)) + " (2 buffer days available)"],
+        ["Forecast end of pegging", varc >= 0 ? "On program: " + dd(addD(o.start, ND - 1)) : "About " + Math.ceil(-varc / 14) + " day(s) after " + dd(addD(o.start, ND - 1)) + " (2 buffer days available)"],
         ["Towers checked by GNSS file this week", wq.ver + " / " + weekC + (wq.ver ? "  ·  outside 0.05 m: " + wq.xy + "  ·  alignment off line: " + wq.alOut + "  ·  alignment incomplete: " + wq.alMiss : "")],
         ["Average time per tower (centre to centre)", wq.avg ? wq.avg + " min (" + wq.n + " intervals)" : "Not available"]],
       didParseCell: d => { if (d.section === "body" && d.column.index === 1 && d.row.index === 3) { d.cell.styles.textColor = varc >= 0 ? DONE : STEEP; d.cell.styles.fontStyle = "bold"; } } });
@@ -327,11 +327,11 @@
 
     // 2. chart planned vs actual
     section(2, "Planned vs actual (cumulative centres pegged)");
-    const cx = M + 10, cy = y + 2, cwid = CW - 14, chh = 52, nd = 15, X = i => cx + cwid * i / (nd - 1), Y = v => cy + chh * (1 - v / 174);
+    const cx = M + 10, cy = y + 2, cwid = CW - 14, chh = 52, nd = ND + 2, X = i => cx + cwid * i / (nd - 1), Y = v => cy + chh * (1 - v / 174);
     doc.setFillColor(232, 238, 246); doc.rect(X(Math.max(0, d1 - 1)) - 2, cy, X(Math.min(nd - 1, d2 - 1)) - X(Math.max(0, d1 - 1)) + 4, chh, "F");
     doc.setFont("helvetica", "normal"); doc.setFontSize(6.5); doc.setTextColor(...GREY); doc.setDrawColor(...LINE); doc.setLineWidth(0.15);
     [0, 50, 100, 150, 174].forEach(v => { doc.line(cx, Y(v), cx + cwid, Y(v)); doc.text(String(v), cx - 2, Y(v) + 1, { align: "right" }); });
-    for (let i = 0; i < nd; i++) doc.text(i < 13 ? "D" + (i + 1) : "B" + (i - 12), X(i), cy + chh + 4, { align: "center" });
+    for (let i = 0; i < nd; i++) doc.text(i < ND ? "D" + (i + 1) : "B" + (i - ND + 1), X(i), cy + chh + 4, { align: "center" });
     doc.setDrawColor(150, 160, 170); doc.setLineWidth(0.6); doc.setLineDashPattern([1.5, 1.2], 0);
     for (let i = 1; i < nd; i++) doc.line(X(i - 1), Y(cumPlan(i)), X(i), Y(cumPlan(i + 1)));
     doc.setLineDashPattern([], 0);
@@ -356,9 +356,9 @@
     const rows = [];
     dates.forEach(s => { const d = dayOf(s); [1, 2].forEach(t => { const r = reps.find(x => x.date === s && x.team === t); const p = o.plan(d, t);
       if (!r && !p.length) return;
-      if (!r) { rows.push([short(s), d >= 1 && d <= 13 ? "D" + d : d <= 15 ? "Buf." : "–", "T" + t, p.length ? "T" + p[0] + "–T" + p[p.length - 1] : "–", "", "", "", "", "", s > o.asOf ? "Not yet worked" : "NO REPORT SUBMITTED"]); return; }
+      if (!r) { rows.push([short(s), d >= 1 && d <= ND ? "D" + d : d <= ND + 2 ? "Buf." : "–", "T" + t, p.length ? "T" + p[0] + "–T" + p[p.length - 1] : "–", "", "", "", "", "", s > o.asOf ? "Not yet worked" : "NO REPORT SUBMITTED"]); return; }
       const ks = Object.keys(r.towers || {}).map(Number).sort((a, b) => a - b), c = ks.filter(k => r.towers[k].c), l = ks.filter(k => r.towers[k].l), nd2 = ks.filter(k => !r.towers[k].c);
-      rows.push([short(s), d >= 1 && d <= 13 ? "D" + d : d <= 15 ? "Buf." : "–", "T" + t, ks.length ? "T" + ks[0] + "–T" + ks[ks.length - 1] : "–", c.length + "/" + ks.length, l.length + "/" + ks.length,
+      rows.push([short(s), d >= 1 && d <= ND ? "D" + d : d <= ND + 2 ? "Buf." : "–", "T" + t, ks.length ? "T" + ks[0] + "–T" + ks[ks.length - 1] : "–", c.length + "/" + ks.length, l.length + "/" + ks.length,
         nd2.length ? "T" + nd2.join(", T") : "–", (r.start || "") + (r.end ? "–" + r.end : ""), r.weather || "–", clean(r.witness) || "–"]); }); });
     doc.autoTable({ startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid", styles: TS, headStyles: HS,
       head: [["Date", "Day", "Team", "Towers", "Centres", "Align.", "Not done", "On site", "Weather", "Witness / remark"]],
@@ -381,7 +381,7 @@
 
     // 5. outstanding
     section(wsn++, "Outstanding towers (planned up to " + dd(asOf) + ", centre not pegged)");
-    const outs = []; for (let k = 1; k <= 174; k++) { const p = PLAN[k]; if (!p || p.d > Math.min(dayOf(asOf), 13) || st[k].c) continue; outs.push(["T" + k, o.BY[k].ap || "", "D" + p.d + " · " + dd(addD(o.start, p.d - 1)), "T" + p.t, st[k].note || "No report"]); }
+    const outs = []; for (let k = 1; k <= 174; k++) { const p = PLAN[k]; if (!p || p.d > Math.min(dayOf(asOf), ND) || st[k].c) continue; outs.push(["T" + k, o.BY[k].ap || "", "D" + p.d + " · " + dd(addD(o.start, p.d - 1)), "T" + p.t, st[k].note || "No report"]); }
     doc.autoTable({ startY: y, margin: { left: M, right: M, top: 16 }, theme: "grid", styles: TS, headStyles: HS, head: [["Tower", "AP", "Planned", "Team", "Reason / last note"]],
       body: outs.length ? outs : [["–", "", "", "", "None: every tower planned to date has its centre pegged."]],
       columnStyles: { 0: { fontStyle: "bold", cellWidth: 14 }, 1: { cellWidth: 12 }, 2: { cellWidth: 34 }, 3: { cellWidth: 12, halign: "center" } } });
