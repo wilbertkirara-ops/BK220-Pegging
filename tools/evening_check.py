@@ -75,7 +75,7 @@ def main():
     bad = [r for r in rows if r[5]]
     out.append(f"\n**To re-check: {len(bad)} of {len(rows)} towers with a GNSS file.**" if bad else (f"\nAll {len(rows)} towers with a GNSS file are within tolerance." if rows else "\nNo GNSS file imported yet for this date."))
     for k, tm, dxy, dr, dd, fl in bad: out.append(f"- T{k} (T{tm}): " + "; ".join(fl))
-    out.append("\nThen: Settings > Field Sheet R:U (.csv) into BK220_Pegging_Program_R09.xlsx; DTM check in Field Sheet AB:AD.")
+    out.append("\nThen: Settings > Field Sheet R:U (.csv) into BK220_Pegging_Program_R11.xlsx; DTM check in Field Sheet AB:AD.")
     print("\n".join(out)); return 0
 
 if __name__ == "__main__": sys.exit(main())
