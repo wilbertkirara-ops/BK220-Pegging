@@ -11,6 +11,12 @@ TOWERS = "https://raw.githubusercontent.com/wilbertkirara-ops/BK220-Pegging/main
 TEAM = {1: "Team 1 Robert", 2: "Team 2 Ramadhan"}
 XY, GL, AL = 0.05, 0.30, 0.05
 
+START = "2026-12-04"   # Day 1. Program R11: Team 1 alone on Day 1-2, two teams from Day 3 (7 towers per team per day)
+def plan(d, team):
+    if d < 1 or d > 14: return []
+    if d <= 2: return [7 * (d - 1) + i for i in range(1, 8)] if team == 1 else []
+    b = 14 + 14 * (d - 3); return [k for k in ((range(b + 1, b + 8)) if team == 1 else range(b + 8, b + 15)) if k <= 174]
+
 def get(url, body=None):
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers={"Content-Type": "text/plain"})
     with urllib.request.urlopen(req, timeout=120) as r: return json.loads(r.read().decode())
@@ -29,9 +35,10 @@ def main():
             cur = BY.get(r["team"])
             if kind == "reports" or not cur: BY[r["team"]] = dict(r, _kind=kind)
     out = [f"## BK220 evening check, {day}"]
-    if not BY: out.append("No report received for this date."); print("\n".join(out)); return 0
+    if not BY: out.append("No report received for this date." if any(plan((datetime.date.fromisoformat(day) - datetime.date.fromisoformat(START)).days + 1, t) for t in (1, 2)) else "No pegging planned for this date."); print("\n".join(out)); return 0
+    d = (datetime.date.fromisoformat(day) - datetime.date.fromisoformat(START)).days + 1
     for tm in (1, 2):
-        if tm not in BY: out.append(f"- {TEAM[tm]}: **no report received**.")
+        if tm not in BY and plan(d, tm): out.append(f"- {TEAM[tm]}: **no report received** (planned T{plan(d, tm)[0]}-T{plan(d, tm)[-1]}).")
     rows, ddtm = [], []
     for tm, r in sorted(BY.items()):
         ks = sorted(int(k) for k in (r.get("towers") or {}))
